@@ -23,3 +23,9 @@ This is a simple Django-based Job Portal project.
 ```bash
 git clone https://github.com/mahmad498/django-job-portal.git
 cd django-job-portal
+python3 -m venv venv
+source venv/bin/activate
+python manage.py createsuperuser
+python manage.py runserver
+http://127.0.0.1:8000/
+
