@@ -1,0 +1,922 @@
+{% load static %}
+{% block body %}
+{% include 'navigation.html' %}
+<style>
+    :root {
+        --primary-color: #0066ff;
+        --primary-dark: #0052cc;
+        --primary-light: #4d94ff;
+        --secondary-color: #6c5ce7;
+        --accent-color: #00d4aa;
+        --success-color: #00b894;
+        --warning-color: #fdcb6e;
+        --danger-color: #e17055;
+        --dark-color: #2d3436;
+        --light-color: #f8f9fa;
+        --text-color: #2d3436;
+        --text-muted: #636e72;
+        --border-color: #e9ecef;
+        --gradient-primary: linear-gradient(135deg, #0066ff 0%, #6c5ce7 100%);
+        --gradient-secondary: linear-gradient(135deg, #00d4aa 0%, #0066ff 100%);
+        --gradient-dark: linear-gradient(135deg, #2d3436 0%, #636e72 100%);
+        --shadow-sm: 0 2px 4px rgba(0,0,0,0.04);
+        --shadow-md: 0 4px 8px rgba(0,0,0,0.08);
+        --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+        --shadow-xl: 0 16px 40px rgba(0,0,0,0.15);
+    }
+    
+    /* Enhanced Hero Section */
+    .hero-section {
+        background: linear-gradient(135deg, rgba(0, 102, 255, 0.9), rgba(108, 92, 231, 0.85)), 
+                    url('{% static "images/office-team.jpg" %}');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        color: white;
+        padding: 8rem 0 6rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" fill="none"><path d="M0,0 Q250,50 500,0 T1000,0 L1000,100 L0,100 Z" fill="rgba(255,255,255,0.1)"/></svg>');
+        background-size: 100% 100px;
+        background-repeat: repeat-x;
+        animation: wave 20s linear infinite;
+    }
+    
+    @keyframes wave {
+        0% { background-position-x: 0; }
+        100% { background-position-x: 1000px; }
+    }
+    
+    .hero-content {
+        max-width: 900px;
+        margin: 0 auto;
+        text-align: center;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin-bottom: 1.5rem;
+        line-height: 1.2;
+        text-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        animation: fadeInUp 1s ease-out;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.3rem;
+        opacity: 0.95;
+        margin-bottom: 2.5rem;
+        font-weight: 400;
+        line-height: 1.6;
+        animation: fadeInUp 1s ease-out 0.3s both;
+    }
+    
+    .hero-cta {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        animation: fadeInUp 1s ease-out 0.6s both;
+    }
+    
+    .hero-btn {
+        padding: 1rem 2rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        text-decoration: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .hero-btn-primary {
+        background: rgba(255,255,255,0.2);
+        color: white;
+        border: 2px solid rgba(255,255,255,0.3);
+        backdrop-filter: blur(10px);
+    }
+    
+    .hero-btn-primary:hover {
+        background: rgba(255,255,255,0.3);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    }
+    
+    /* Enhanced Statistics Section */
+    .stats-section {
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        padding: 4rem 0;
+        position: relative;
+        margin-top: -4rem;
+        z-index: 10;
+    }
+    
+    .stats-container {
+        background: white;
+        border-radius: 24px;
+        box-shadow: var(--shadow-xl);
+        padding: 3rem 2rem;
+        border: 1px solid rgba(255,255,255,0.2);
+        backdrop-filter: blur(20px);
+    }
+    
+    .stat-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+        border-radius: 20px;
+        padding: 2.5rem 1.5rem;
+        text-align: center;
+        height: 100%;
+        border: 1px solid var(--border-color);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--gradient-primary);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+    }
+    
+    .stat-card:hover::before {
+        transform: scaleX(1);
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-xl);
+        border-color: var(--primary-light);
+    }
+    
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 1rem;
+        background: var(--gradient-primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+    }
+    
+    .stat-number {
+        font-size: 3rem;
+        font-weight: 800;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+        font-family: 'JetBrains Mono', monospace;
+    }
+    
+    .stat-label {
+        color: var(--text-muted);
+        font-size: 1.1rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    /* Enhanced Companies Section */
+    .companies-section {
+        padding: 6rem 0;
+        background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        position: relative;
+    }
+    
+    .companies-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-image: radial-gradient(circle at 25% 25%, rgba(0, 102, 255, 0.05) 0%, transparent 50%),
+                          radial-gradient(circle at 75% 75%, rgba(108, 92, 231, 0.05) 0%, transparent 50%);
+    }
+    
+    .section-header {
+        text-align: center;
+        margin-bottom: 4rem;
+        position: relative;
+        z-index: 2;
+    }
+    
+    .section-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1rem;
+        line-height: 1.3;
+    }
+    
+    .section-subtitle {
+        color: var(--text-muted);
+        font-size: 1.2rem;
+        max-width: 700px;
+        margin: 0 auto 2rem;
+        line-height: 1.6;
+    }
+    
+    .section-divider {
+        width: 100px;
+        height: 4px;
+        background: var(--gradient-primary);
+        margin: 0 auto;
+        border-radius: 2px;
+        position: relative;
+    }
+    
+    .section-divider::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 12px;
+        height: 12px;
+        background: var(--gradient-primary);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+    }
+    
+    .company-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        text-align: center;
+        height: 100%;
+        border: 1px solid var(--border-color);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .company-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--gradient-primary);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 1;
+    }
+    
+    .company-card:hover::before {
+        opacity: 0.05;
+    }
+    
+    .company-card:hover {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: var(--shadow-xl);
+        border-color: var(--primary-light);
+    }
+    
+    .company-card > * {
+        position: relative;
+        z-index: 2;
+    }
+    
+    .company-logo {
+        width: 100px;
+        height: 100px;
+        object-fit: contain;
+        margin: 0 auto 1.5rem;
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+    }
+    
+    .company-card:hover .company-logo {
+        transform: scale(1.1);
+        box-shadow: var(--shadow-md);
+    }
+    
+    .company-name {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--dark-color);
+        margin-bottom: 0.5rem;
+    }
+    
+    .student-count {
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .roles-list {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+        line-height: 1.5;
+        font-weight: 500;
+    }
+    
+    /* Enhanced Testimonials Section */
+    .testimonials-section {
+        background: var(--gradient-primary);
+        color: white;
+        padding: 6rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .testimonials-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+    }
+    
+    .testimonials-section .section-title,
+    .testimonials-section .section-subtitle {
+        color: white;
+    }
+    
+    .testimonials-section .section-divider {
+        background: rgba(255,255,255,0.3);
+    }
+    
+    .testimonials-section .section-divider::after {
+        background: white;
+    }
+    
+    .testimonial-card {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(20px);
+        border-radius: 24px;
+        padding: 2.5rem;
+        height: 100%;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .testimonial-card::before {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        background: linear-gradient(45deg, rgba(255,255,255,0.3), transparent, rgba(255,255,255,0.3));
+        border-radius: 24px;
+        z-index: -1;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .testimonial-card:hover::before {
+        opacity: 1;
+    }
+    
+    .testimonial-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        background: rgba(255, 255, 255, 0.2);
+    }
+    
+    .testimonial-text {
+        font-style: italic;
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+        position: relative;
+        padding-left: 2rem;
+        line-height: 1.7;
+    }
+    
+    .testimonial-text::before {
+        content: '"';
+        font-size: 4rem;
+        color: rgba(255, 255, 255, 0.3);
+        position: absolute;
+        left: -0.5rem;
+        top: -1.5rem;
+        line-height: 1;
+        font-family: Georgia, serif;
+    }
+    
+    .student-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .student-photo {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid rgba(255,255,255,0.3);
+        transition: all 0.3s ease;
+    }
+    
+    .testimonial-card:hover .student-photo {
+        border-color: white;
+        transform: scale(1.05);
+    }
+    
+    .student-details {
+        flex: 1;
+    }
+    
+    .student-name {
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-bottom: 0.25rem;
+    }
+    
+    .student-position {
+        opacity: 0.9;
+        font-size: 0.95rem;
+        font-weight: 500;
+    }
+    
+    /* Animations */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes slideInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    @keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    /* Scroll animations */
+    .animate-on-scroll {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .animate-on-scroll.animated {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    
+    /* Counter animation */
+    .stat-number.counting {
+        animation: countUp 2s ease-out;
+    }
+    
+    @keyframes countUp {
+        from {
+            transform: scale(0.5);
+            opacity: 0;
+        }
+        to {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 992px) {
+        .hero-title {
+            font-size: 2.8rem;
+        }
+        
+        .section-title {
+            font-size: 2.2rem;
+        }
+        
+        .stats-container {
+            padding: 2rem 1rem;
+        }
+        
+        .stat-card {
+            padding: 2rem 1rem;
+            margin-bottom: 1rem;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .hero-section {
+            padding: 6rem 0 4rem;
+            background-attachment: scroll;
+        }
+        
+        .hero-title {
+            font-size: 2.3rem;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.1rem;
+        }
+        
+        .hero-cta {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .hero-btn {
+            width: 100%;
+            max-width: 280px;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+        }
+        
+        .company-logo {
+            width: 80px;
+            height: 80px;
+        }
+        
+        .testimonial-card {
+            padding: 2rem;
+        }
+        
+        .student-info {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .hero-title {
+            font-size: 2rem;
+        }
+        
+        .stats-container {
+            margin: 0 1rem;
+        }
+        
+        .testimonial-text {
+            padding-left: 1rem;
+        }
+        
+        .testimonial-text::before {
+            font-size: 3rem;
+            left: -0.2rem;
+            top: -1rem;
+        }
+    }
+</style>
+
+<!-- Enhanced Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="hero-content">
+            <h1 class="hero-title">Our Global Alumni Network</h1>
+            <p class="hero-subtitle">Join thousands of graduates who have launched extraordinary careers at the world's most innovative companies through our comprehensive career development program</p>
+            <div class="hero-cta">
+                <a href="#companies" class="hero-btn hero-btn-primary">
+                    <i class="fas fa-rocket me-2"></i>Explore Success Stories
+                </a>
+                <a href="#testimonials" class="hero-btn hero-btn-primary">
+                    <i class="fas fa-users me-2"></i>Meet Our Alumni
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Enhanced Placement Statistics -->
+<section class="stats-section">
+    <div class="container">
+        <div class="stats-container">
+            <div class="row g-4">
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card animate-on-scroll">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-number" data-count="850">0+</div>
+                        <div class="stat-label">Students Placed</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card animate-on-scroll">
+                        <div class="stat-icon">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <div class="stat-number" data-count="75">0+</div>
+                        <div class="stat-label">Partner Companies</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card animate-on-scroll">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-number" data-count="94">0%</div>
+                        <div class="stat-label">Placement Rate</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card animate-on-scroll">
+                        <div class="stat-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="stat-number" data-count="92">$0K</div>
+                        <div class="stat-label">Avg Starting Salary</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Enhanced Companies Section -->
+<section class="companies-section" id="companies">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Where Innovation Meets Talent</h2>
+            <p class="section-subtitle">Our career services team has forged strategic partnerships with industry leaders across technology, finance, healthcare, and beyond</p>
+            <div class="section-divider"></div>
+        </div>
+        
+        <div class="row g-4">
+            <!-- Tier 1 Companies -->
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="company-card animate-on-scroll">
+                    <img src="{% static 'images/f8.jpg' %}" alt="Google" class="company-logo">
+                    <h3 class="company-name">Google</h3>
+                    <div class="student-count">68+ Alumni</div>
+                    <div class="roles-list">Software Engineers, Product Managers, Data Scientists, UX Researchers</div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="company-card animate-on-scroll">
+                    <img src="{% static 'images/f2.jpg' %}" alt="Amazon" class="company-logo">
+                    <h3 class="company-name">Amazon</h3>
+                    <div class="student-count">72+ Alumni</div>
+                    <div class="roles-list">Cloud Architects, ML Engineers, Business Analysts, DevOps Engineers</div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="company-card animate-on-scroll">
+                    <img src="{% static 'images/f1.jpg' %}" alt="Microsoft" class="company-logo">
+                    <h3 class="company-name">Microsoft</h3>
+                    <div class="student-count">58+ Alumni</div>
+                    <div class="roles-list">Azure Developers, Program Managers, UX Designers, AI Researchers</div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="company-card animate-on-scroll">
+                    <img src="{% static 'images/f3.jpg' %}" alt="Apple" class="company-logo">
+                    <h3 class="company-name">Apple</h3>
+                    <div class="student-count">42+ Alumni</div>
+                    <div class="roles-list">iOS Developers, Hardware Engineers, Product Design, Security Specialists</div>
+                </div>
+            </div>
+            
+            <!-- Tier 2 Companies -->
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="company-card animate-on-scroll">
+                    <img src="{% static 'images/f4.jpg' %}" alt="Meta" class="company-logo">
+                    <h3 class="company-name">Meta</h3>
+                    <div class="student-count">51+ Alumni</div>
+                    <div class="roles-list">Frontend Engineers, Data Analysts, VR Developers, Growth Engineers</div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="company-card animate-on-scroll">
+                    <img src="{% static 'images/f5.jpg' %}" alt="Tesla" class="company-logo">
+                    <h3 class="company-name">Tesla</h3>
+                    <div class="student-count">36+ Alumni</div>
+                    <div class="roles-list">Autonomous Systems, Battery Engineers, AI Researchers, Manufacturing</div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="company-card animate-on-scroll">
+                    <img src="{% static 'images/f6.jpg' %}" alt="Netflix" class="company-logo">
+                    <h3 class="company-name">Netflix</h3>
+                    <div class="student-count">24+ Alumni</div>
+                    <div class="roles-list">Streaming Engineers, Content Analysts, UI Designers, Data Scientists</div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="company-card animate-on-scroll">
+                    <img src="{% static 'images/f7.jpg' %}" alt="Stripe" class="company-logo">
+                    <h3 class="company-name">Stripe</h3>
+                    <div class="student-count">19+ Alumni</div>
+                    <div class="roles-list">Fintech Engineers, Product Managers, Risk Analysts, API Specialists</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Enhanced Testimonials Section -->
+<section class="testimonials-section" id="testimonials">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Voices of Success</h2>
+            <p class="section-subtitle">Real stories from our alumni who have transformed their careers and are making an impact at leading organizations worldwide</p>
+            <div class="section-divider"></div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="testimonial-card animate-on-scroll">
+                    <div class="testimonial-text">
+                        The career coaching and technical interview preparation were game-changers for me. The mock interviews, resume optimization, and salary negotiation workshops gave me the confidence to land my dream role at Google. The mentorship didn't stop after placement - I still connect with my career advisor regularly.
+                    </div>
+                    <div class="student-info">
+                        <img src="{% static 'images/testimonials/sarah.jpg' %}" alt="Sarah Johnson" class="student-photo">
+                        <div class="student-details">
+                            <div class="student-name">Sarah Johnson</div>
+                            <div class="student-position">Senior Software Engineer, Google Cloud</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="testimonial-card animate-on-scroll">
+                    <div class="testimonial-text">
+                        The industry-aligned curriculum and hands-on projects prepared me perfectly for the challenges at Amazon Web Services. What impressed me most was how the career services team connected me with alumni already working at AWS - their insights were invaluable during my interview process.
+                    </div>
+                    <div class="student-info">
+                        <img src="{% static 'images/testimonials/michael.jpg' %}" alt="Michael Chen" class="student-photo">
+                        <div class="student-details">
+                            <div class="student-name">Michael Chen</div>
+                            <div class="student-position">Cloud Solutions Architect, Amazon Web Services</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="testimonial-card animate-on-scroll">
+                    <div class="testimonial-text">
+                        Coming from a non-technical background, I was nervous about transitioning into tech. The personalized career path planning and skill development roadmap helped me land a Product Manager role at Microsoft. The alumni network has been incredibly supportive throughout my journey.
+                    </div>
+                    <div class="student-info">
+                        <img src="{% static 'images/testimonials/priya.jpg' %}" alt="Priya Patel" class="student-photo">
+                        <div class="student-details">
+                            <div class="student-name">Priya Patel</div>
+                            <div class="student-position">Senior Product Manager, Microsoft Teams</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="testimonial-card animate-on-scroll">
+                    <div class="testimonial-text">
+                        The entrepreneurship track and startup mentorship program were phenomenal. Not only did I learn cutting-edge technologies, but I also gained the business acumen needed to thrive in a fast-paced startup environment. Now I'm leading a team of 15 engineers at a unicorn startup.
+                    </div>
+                    <div class="student-info">
+                        <img src="{% static 'images/testimonials/alex.jpg' %}" alt="Alex Rodriguez" class="student-photo">
+                        <div class="student-details">
+                            <div class="student-name">Alex Rodriguez</div>
+                            <div class="student-position">Engineering Lead, Stripe</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+// Enhanced scroll animations
+function initScrollAnimations() {
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('animated');
+            }
+        });
+    }, observerOptions);
+    
+    document.querySelectorAll('.animate-on-scroll').forEach(el => {
+        observer.observe(el);
+    });
+}
+
+// Counter animation
+function animateCounters() {
+    const counters = document.querySelectorAll('.stat-number[data-count]');
+    
+    const counterObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const counter = entry.target;
+                const target = parseInt(counter.getAttribute('data-count'));
+                const suffix = counter.textContent.replace(/[0-9]/g, '');
+                let current = 0;
+                const increment = target / 50;
+                const duration = 2000;
+                const step = duration / 50;
+                
+                counter.classList.add('counting');
+                
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    counter.textContent = Math.floor(current) + suffix;
+                }, step);
+                
+                counterObserver.unobserve(counter);
+            }
+        });
+    }, { threshold: 0.5 });
+    
+    counters.forEach(counter => {
+        counterObserver.observe(counter);
+    });
+}
+
+// Initialize animations
+document.addEventListener('DOMContentLoaded', () => {
+    initScrollAnimations();
+    animateCounters();
+    
+    // Smooth scrolling for CTA buttons
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+});
+</script>
+{% endblock body %}

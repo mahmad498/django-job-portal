@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Interview Invitation</title>
+</head>
+<body>
+    <h2>Interview Invitation</h2>
+    
+    <p>Dear {{ candidate.get_full_name }},</p>
+    
+    <p>We are pleased to invite you for an interview for the position of <strong>{{ job.title }}</strong>.</p>
+    
+    <h3>Interview Details:</h3>
+    <ul>
+        <li><strong>Date & Time:</strong> {{ interview.scheduled_time|date:"F j, Y" }} at {{ interview.scheduled_time|time:"g:i A" }}</li>
+        <li><strong>Duration:</strong> Approximately {{ interview.duration_minutes }} minutes</li>
+        <li><strong>Type:</strong> {{ interview.get_interview_type_display }}</li>
+        <li><strong>Location/Link:</strong> {{ interview.location_or_link }}</li>
+    </ul>
+    
+    {% if interview.notes %}
+    <h3>Additional Notes:</h3>
+    <p>{{ interview.notes }}</p>
+    {% endif %}
+    
+    <p>Please confirm your availability by replying to this email.</p>
+    
+    <p>Best regards,<br>
+    {{ recruiter.user.get_full_name }}<br>
+    {{ recruiter.company }}</p>
+</body>
+</html>

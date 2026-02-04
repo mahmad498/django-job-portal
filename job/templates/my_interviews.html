@@ -1,0 +1,27 @@
+{% extends 'user_navigation.html' %}
+{% block content %}
+<div class="container">
+    <h2>My Scheduled Interviews</h2>
+    
+    <div class="list-group">
+        {% for interview in interviews %}
+        <div class="list-group-item {% if interview.scheduled_time < now %}list-group-item-secondary{% endif %}">
+            <div class="d-flex w-100 justify-content-between">
+                <h5 class="mb-1">{{ interview.application.job.title }}</h5>
+                <small>{{ interview.scheduled_time|date:"M j, Y" }} at {{ interview.scheduled_time|time:"g:i A" }}</small>
+            </div>
+            <p class="mb-1">
+                <strong>Type:</strong> {{ interview.get_interview_type_display }}<br>
+                <strong>Location/Link:</strong> {{ interview.location_or_link }}
+            </p>
+            {% if interview.notes %}
+            <p class="mb-1"><strong>Notes:</strong> {{ interview.notes }}</p>
+            {% endif %}
+            <small>Status: {{ interview.get_status_display }}</small>
+        </div>
+        {% empty %}
+        <div class="alert alert-info">You have no scheduled interviews.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

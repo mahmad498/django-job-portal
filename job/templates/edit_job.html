@@ -1,0 +1,72 @@
+{% load static %}
+{% block body %}
+{% include 'recruiter_navigation.html' %}
+
+<div class="container mt-5">
+    <h2 class="mb-4 text-center">Edit Job Details</h2>
+    <form method="POST" enctype="multipart/form-data" class="border p-4 rounded shadow-sm bg-light">
+        {% csrf_token %}
+        <div class="row">
+            <div class="mb-3 col-md-6">
+                <label for="title" class="form-label">Job Title</label>
+                <input type="text" class="form-control" id="title" name="title" required value="{{ job.title }}">
+            </div>
+            <div class="mb-3 col-md-6">
+                <label for="salary" class="form-label">Salary</label>
+                <input type="text" class="form-control" id="salary" name="salary" required value="{{ job.salary }}">
+            </div>
+            <div class="mb-3 col-md-6">
+                <label for="start_date" class="form-label">Start Date</label>
+                <input type="date" class="form-control" id="start_date" name="start_date" required value="{{ job.start_date|date:'Y-m-d' }}">
+            </div>
+            <div class="mb-3 col-md-6">
+                <label for="end_date" class="form-label">End Date</label>
+                <input type="date" class="form-control" id="end_date" name="end_date" required value="{{ job.end_date|date:'Y-m-d' }}">
+            </div>
+            <div class="mb-3 col-md-6">
+                <label for="experience" class="form-label">Experience</label>
+                <input type="text" class="form-control" id="experience" name="experience" required value="{{ job.experience }}">
+            </div>
+            <div class="mb-3 col-md-6">
+                <label for="location" class="form-label">Location</label>
+                <input type="text" class="form-control" id="location" name="location" required value="{{ job.location }}">
+            </div>
+            <div class="mb-3 col-md-12">
+                <label for="skills" class="form-label">Skills Required</label>
+                <textarea class="form-control" id="skills" name="skills" rows="3" required>{{ job.skills }}</textarea>
+            </div>
+            <div class="mb-3 col-md-6">
+                <label for="status" class="form-label">Job Status</label>
+                <select class="form-select" id="status" name="status" required>
+                    <option value="Open" {% if job.status == 'Open' %}selected{% endif %}>Open</option>
+                    <option value="Close" {% if job.status == 'Close' %}selected{% endif %}>Close</option>
+                </select>
+            </div>
+            <div class="mb-3 col-md-12">
+                <label for="description" class="form-label">Job Description</label>
+                <textarea class="form-control" id="description" name="description" rows="3" required>{{ job.description }}</textarea>
+            </div>
+            <div class="mb-3 col-md-6">
+                <label for="image" class="form-label">Company Logo</label>
+                <input type="file" class="form-control" id="image" name="image">
+                {% if job.image %}
+                <p class="mt-2">Current Image: <img src="{{ job.image.url }}" alt="logo" height="50"></p>
+                {% endif %}
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Update Job</button>
+    </form>
+</div>
+
+{% if error == "no" %}
+<script>
+    alert("Job details updated successfully");
+    window.location = "{% url 'job_list' %}";
+</script>
+{% elif error == "yes" %}
+<script>
+    alert("Something went wrong, Try Again");
+</script>
+{% endif %}
+
+{% endblock body %}

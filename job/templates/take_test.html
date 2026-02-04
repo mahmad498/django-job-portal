@@ -1,0 +1,92 @@
+{% extends 'user_navigation.html' %}
+{% load static %}
+
+{% block title %}Take Test - {{ application.job.title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+      <h2 class="mb-0">Test: {{ application.job.title }}</h2>
+      <div class="d-flex justify-content-between align-items-center">
+        <small>Company: {{ application.job.recruiter.company }}</small>
+        <div id="timer" class="badge bg-danger fs-6"></div>
+      </div>
+    </div>
+    
+    <div class="card-body">
+      <form id="testForm" method="post">
+        {% csrf_token %}
+        
+        {% for question in questions %}
+        <div class="mb-4 p-3 border rounded">
+          <h5>Question {{ forloop.counter }}: {{ question.question_text }}</h5>
+          
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="question_{{ question.id }}" id="q{{ question.id }}_1" value="1" required>
+            <label class="form-check-label" for="q{{ question.id }}_1">{{ question.option1 }}</label>
+          </div>
+          
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="question_{{ question.id }}" id="q{{ question.id }}_2" value="2">
+            <label class="form-check-label" for="q{{ question.id }}_2">{{ question.option2 }}</label>
+          </div>
+          
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="question_{{ question.id }}" id="q{{ question.id }}_3" value="3">
+            <label class="form-check-label" for="q{{ question.id }}_3">{{ question.option3 }}</label>
+          </div>
+          
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="question_{{ question.id }}" id="q{{ question.id }}_4" value="4">
+            <label class="form-check-label" for="q{{ question.id }}_4">{{ question.option4 }}</label>
+          </div>
+        </div>
+        {% endfor %}
+        
+        <div class="text-center mt-4">
+          <button type="submit" class="btn btn-primary btn-lg">Submit Test</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% if time_remaining %}
+<script>
+  // Timer countdown
+  function startTimer(duration, display) {
+    let timer = duration, minutes, seconds;
+    const interval = setInterval(function () {
+      minutes = parseInt(timer / 60, 10);
+      seconds = parseInt(timer % 60, 10);
+
+      minutes = minutes < 10 ? "0" + minutes : minutes;
+      seconds = seconds < 10 ? "0" + seconds : seconds;
+
+      display.textContent = minutes + ":" + seconds;
+
+      if (--timer < 0) {
+        clearInterval(interval);
+        document.getElementById('testForm').submit();
+      }
+    }, 1000);
+  }
+
+  window.onload = function () {
+    const display = document.querySelector('#timer');
+    startTimer({{ time_remaining }}, display);
+  };
+</script>
+{% endif %}
+
+<style>
+  .form-check-input:checked {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+  }
+  .form-check {
+    margin-bottom: 0.5rem;
+  }
+</style>
+{% endblock %}

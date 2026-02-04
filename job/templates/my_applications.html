@@ -1,0 +1,192 @@
+{% extends 'user_navigation.html' %}
+{% load static %}
+
+{% block title %}My Applications{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+      <h2 class="mb-0">My Applications</h2>
+    </div>
+
+    <div class="card-body">
+      {% if applications %}
+        <div class="table-responsive">
+          <table class="table table-hover table-bordered">
+            <thead class="table-light">
+              <tr>
+                <th>Job Title</th>
+                <th>Company</th>
+                <th>Applied On</th>
+                <th>Status</th>
+                <th>Test</th>
+                <th>Shortlisted</th>
+                <th>Interview</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for app in applications %}
+                <tr>
+                  <td>{{ app.job.title }}</td>
+                  <td>{{ app.job.recruiter.company }}</td>
+                  <td>{{ app.applydate|date:"M d, Y" }}</td>
+
+                  <!-- Application Status -->
+                  <td>
+                    <span class="badge 
+                      {% if app.status == 'Accepted' %}bg-success
+                      {% elif app.status == 'Rejected' %}bg-danger
+                      {% else %}bg-warning text-dark{% endif %}">
+                      {{ app.status }}
+                    </span>
+                  </td>
+
+                  <!-- Test Status -->
+                  <td>
+                    {% with test_app=app.testapplication %}
+                      {% if app.status == 'Accepted' and app.job.test %}
+                        {% if test_app %}
+                          {% if test_app.completed_at %}
+                            <span class="badge bg-success">Completed ({{ test_app.score|floatformat:1 }}%)</span>
+                          {% else %}
+                            <span class="badge bg-secondary">Pending</span>
+                          {% endif %}
+                        {% else %}
+                          <span class="badge bg-info">Available</span>
+                        {% endif %}
+                      {% else %}
+                        <span class="badge bg-light text-muted">N/A</span>
+                      {% endif %}
+                    {% endwith %}
+                  </td>
+
+                  <!-- Shortlist Status -->
+                  <td>
+                    {% with test_app=app.testapplication %}
+                      {% if test_app and test_app.completed_at %}
+                        {% if test_app.shortlisted %}
+                          <span class="badge bg-success">Shortlisted</span>
+                        {% else %}
+                          <span class="badge bg-warning text-dark">Pending</span>
+                        {% endif %}
+                      {% else %}
+                        <span class="badge bg-secondary">Not Eligible</span>
+                      {% endif %}
+                    {% endwith %}
+                  </td>
+
+                  <!-- Interview Info (only if shortlisted) -->
+                  <td>
+                    {% with test_app=app.testapplication %}
+                      {% if test_app and test_app.shortlisted %}
+                        {% with interviews=app.interviews.all %}
+                          {% if interviews %}
+                            {% for interview in interviews %}
+                              <div class="mb-1">
+                                <span class="badge bg-info">Scheduled: {{ interview.scheduled_time|date:"M d, Y H:i" }}</span><br/>
+                                <small><strong>Type:</strong> {{ interview.interview_type }}</small><br/>
+                                <small><strong>Location/Link:</strong> {{ interview.location_or_link }}</small><br/>
+                                {% if interview.notes %}
+                                  <small><strong>Notes:</strong> {{ interview.notes }}</small><br/>
+                                {% endif %}
+                                <small><strong>Status:</strong> {{ interview.status }}</small>
+                              </div>
+                            {% endfor %}
+                          {% else %}
+                            <span class="badge bg-light text-muted">Not Scheduled</span>
+                          {% endif %}
+                        {% endwith %}
+                      {% else %}
+                        <span class="badge bg-light text-muted">Not Applicable</span>
+                      {% endif %}
+                    {% endwith %}
+                  </td>
+
+                  <!-- Actions -->
+                  <td>
+                    {% with test_app=app.testapplication %}
+                      {% if app.status == 'Accepted' and app.job.test %}
+                        {% if test_app %}
+                          {% if test_app.completed_at %}
+                            <a href="{% url 'test_result' app.id %}" class="btn btn-sm btn-outline-primary">View Results</a>
+                          {% else %}
+                            <a href="{% url 'take_test' app.id %}" class="btn btn-sm btn-primary">Take Test</a>
+                          {% endif %}
+                        {% else %}
+                          <a href="{% url 'take_test' app.id %}" class="btn btn-sm btn-primary">Start Test</a>
+                        {% endif %}
+                      {% else %}
+                        <span class="text-muted">-</span>
+                      {% endif %}
+                    {% endwith %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="alert alert-info">
+          <i class="fas fa-info-circle"></i> You haven't applied to any jobs yet.
+          <a href="{% url 'latest_jobs' %}" class="alert-link">Browse available jobs</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Pagination -->
+    {% if applications.has_other_pages %}
+    <div class="card-footer">
+      <nav aria-label="Application pagination">
+        <ul class="pagination justify-content-center mb-0">
+          {% if applications.has_previous %}
+            <li class="page-item">
+              <a class="page-link" href="?page=1" aria-label="First"><span aria-hidden="true">&laquo;&laquo;</span></a>
+            </li>
+            <li class="page-item">
+              <a class="page-link" href="?page={{ applications.previous_page_number }}" aria-label="Previous"><span aria-hidden="true">&laquo;</span></a>
+            </li>
+          {% endif %}
+
+          {% for num in applications.paginator.page_range %}
+            {% if applications.number == num %}
+              <li class="page-item active"><a class="page-link" href="#">{{ num }}</a></li>
+            {% elif num > applications.number|add:'-3' and num < applications.number|add:'3' %}
+              <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+            {% endif %}
+          {% endfor %}
+
+          {% if applications.has_next %}
+            <li class="page-item">
+              <a class="page-link" href="?page={{ applications.next_page_number }}" aria-label="Next"><span aria-hidden="true">&raquo;</span></a>
+            </li>
+            <li class="page-item">
+              <a class="page-link" href="?page={{ applications.paginator.num_pages }}" aria-label="Last"><span aria-hidden="true">&raquo;&raquo;</span></a>
+            </li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+  .table-hover tbody tr:hover {
+    background-color: rgba(0, 123, 255, 0.05);
+  }
+  .badge {
+    font-size: 0.85em;
+    padding: 0.35em 0.65em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+  }
+  .btn-sm {
+    white-space: nowrap;
+    min-width: 100px;
+    text-align: center;
+  }
+</style>
+{% endblock %}

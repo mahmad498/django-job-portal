@@ -1,0 +1,445 @@
+{% extends 'recruiter_navigation.html' %}
+{% load static %}
+
+{% block title %}Resume Bank{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 mt-4">
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 class="mb-0">Resume Bank</h2>
+                <div class="d-flex">
+                    <input type="text" id="searchInput" class="form-control me-2" placeholder="Search candidates..." style="width: 250px;">
+                    <button class="btn btn-light" data-bs-toggle="modal" data-bs-target="#filterModal">
+                        <i class="fas fa-filter"></i> Filters
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="resumeTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-nowrap">Candidate</th>
+                            <th class="text-nowrap">Email</th>
+                            <th class="text-nowrap">Education</th>
+                            <th class="text-nowrap">Skills</th>
+                            <th class="text-nowrap">Job Applied</th>
+                            <th class="text-nowrap">Status</th>
+                            <th class="text-nowrap">Applied On</th>
+                            <th class="text-nowrap">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in applications %}
+                        <tr class="align-middle" data-status="{{ app.status|lower }}" 
+                            data-applydate="{{ app.applydate|date:'Y-m-d' }}"
+                            data-skills="{{ app.skills|lower }}">
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar me-3">
+                                        <span class="rounded-circle bg-secondary text-white d-flex justify-content-center align-items-center" style="width: 36px; height: 36px;">
+                                            {{ app.name|first|upper }}
+                                        </span>
+                                    </div>
+                                    <div>
+                                        <strong class="candidate-name">{{ app.name }}</strong>
+                                        {% if app.phone %}
+                                        <div class="text-muted small">{{ app.phone }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="text-nowrap candidate-email">
+                                <a href="mailto:{{ app.email }}" class="text-primary">{{ app.email }}</a>
+                            </td>
+                            <td class="candidate-education">
+                                <span class="d-inline-block text-truncate" style="max-width: 150px;" title="{{ app.education }}">
+                                    {{ app.education }}
+                                </span>
+                            </td>
+                            <td class="candidate-skills">
+                                <div class="d-flex flex-wrap gap-1">
+                                    {% for skill in app.skills|slice:":3" %}
+                                    <span class="badge bg-light text-dark border">{{ skill }}</span>
+                                    {% endfor %}
+                                    {% if app.skills|length > 3 %}
+                                    <span class="badge bg-light text-dark border">+{{ app.skills|length|add:"-3" }}</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="text-nowrap candidate-job">
+                                <span class="d-inline-block text-truncate" style="max-width: 150px;" title="{{ app.job.title }}">
+                                    {{ app.job.title }}
+                                </span>
+                            </td>
+                            <td class="text-nowrap">
+                                <select class="form-select form-select-sm status-select" data-application-id="{{ app.id }}" aria-label="Status select">
+                                    <option value="Applied" {% if app.status == 'Applied' %}selected{% endif %}>Applied</option>
+                                    <option value="Viewed" {% if app.status == 'Viewed' %}selected{% endif %}>Viewed</option>
+                                    <option value="Interview" {% if app.status == 'Interview' %}selected{% endif %}>Interview</option>
+                                    <option value="Hired" {% if app.status == 'Hired' %}selected{% endif %}>Hired</option>
+                                    <option value="Rejected" {% if app.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                                </select>
+                            </td>
+                            <td class="text-nowrap candidate-date">
+                                {{ app.applydate|date:"M d, Y" }}
+                            </td>
+                            <td class="text-nowrap">
+                                <div class="d-flex gap-2">
+                                    {% if app.resume %}
+                                    <a href="{{ app.resume.url }}" target="_blank" class="btn btn-sm btn-outline-primary" title="View Resume">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{{ app.resume.url }}" download class="btn btn-sm btn-outline-secondary" title="Download Resume">
+                                        <i class="fas fa-download"></i>
+                                    </a>
+                                    {% else %}
+                                    <span class="text-muted small">No Resume</span>
+                                    {% endif %}
+                                    <button class="btn btn-sm btn-outline-info" title="Contact" data-bs-toggle="modal" data-bs-target="#contactModal" data-candidate-name="{{ app.name }}" data-candidate-email="{{ app.email }}">
+                                        <i class="fas fa-envelope"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center py-4">
+                                <img src="{% static 'images/no-data.svg' %}" alt="No data" style="height: 100px;" class="mb-3">
+                                <h5>No resumes found</h5>
+                                <p class="text-muted">Try adjusting your search or filters</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            {% if applications.has_other_pages %}
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if applications.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1" aria-label="First">
+                            <span aria-hidden="true">&laquo;&laquo;</span>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ applications.previous_page_number }}" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for num in applications.paginator.page_range %}
+                        {% if applications.number == num %}
+                        <li class="page-item active"><a class="page-link" href="#">{{ num }}</a></li>
+                        {% elif num > applications.number|add:'-3' and num < applications.number|add:'3' %}
+                        <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if applications.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ applications.next_page_number }}" aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ applications.paginator.num_pages }}" aria-label="Last">
+                            <span aria-hidden="true">&raquo;&raquo;</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Filter Modal -->
+<div class="modal fade" id="filterModal" tabindex="-1" aria-labelledby="filterModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="filterModalLabel">Filter Resumes</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="filterForm">
+                    <div class="mb-3">
+                        <label for="statusFilter" class="form-label">Status</label>
+                        <select class="form-select" id="statusFilter" multiple>
+                            <option value="applied">Applied</option>
+                            <option value="viewed">Viewed</option>
+                            <option value="interview">Interview</option>
+                            <option value="hired">Hired</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="dateFilter" class="form-label">Date Applied</label>
+                        <select class="form-select" id="dateFilter">
+                            <option value="all">Any time</option>
+                            <option value="today">Today</option>
+                            <option value="week">This week</option>
+                            <option value="month">This month</option>
+                            <option value="custom">Custom range</option>
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-3" id="customDateRange" style="display: none;">
+                        <div class="col">
+                            <label for="startDate" class="form-label small">From</label>
+                            <input type="date" class="form-control" id="startDate">
+                        </div>
+                        <div class="col">
+                            <label for="endDate" class="form-label small">To</label>
+                            <input type="date" class="form-control" id="endDate">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="skillsFilter" class="form-label">Skills</label>
+                        <input type="text" class="form-control" id="skillsFilter" placeholder="Enter skills separated by commas">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="applyFilters">Apply Filters</button>
+                <button type="button" class="btn btn-link text-danger" id="resetFilters">Reset</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contact Modal -->
+<div class="modal fade" id="contactModal" tabindex="-1" aria-labelledby="contactModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="contactModalLabel">Contact Candidate</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="contactForm">
+                    <div class="mb-3">
+                        <label for="recipientName" class="form-label">To</label>
+                        <input type="text" class="form-control" id="recipientName" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label for="recipientEmail" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="recipientEmail" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label for="subject" class="form-label">Subject</label>
+                        <input type="text" class="form-control" id="subject" placeholder="Regarding your application">
+                    </div>
+                    <div class="mb-3">
+                        <label for="messageContent" class="form-label">Message</label>
+                        <textarea class="form-control" id="messageContent" rows="5" placeholder="Write your message here..."></textarea>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="copyToMe">
+                        <label class="form-check-label" for="copyToMe">Send a copy to myself</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="sendMessage">Send Message</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #f0f0f0;
+    }
+    .status-select {
+        min-width: 120px;
+        cursor: pointer;
+    }
+    .table-hover tbody tr:hover {
+        background-color: rgba(13, 110, 253, 0.05);
+    }
+    .badge {
+        font-weight: 500;
+    }
+    .form-select[multiple] {
+        height: auto;
+    }
+    @media (max-width: 768px) {
+        .card-header .d-flex {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .card-header .d-flex .btn {
+            margin-top: 10px;
+            width: 100%;
+        }
+        #searchInput {
+            width: 100% !important;
+            margin-right: 0 !important;
+        }
+    }
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function() {
+        // Initialize date pickers
+        const today = new Date().toISOString().split('T')[0];
+        $('#startDate').val(today);
+        $('#endDate').val(today);
+        
+        // Toggle custom date range visibility
+        $('#dateFilter').change(function() {
+            $('#customDateRange').toggle($(this).val() === 'custom');
+        });
+        
+        // Search functionality
+        $('#searchInput').on('keyup', function() {
+            const value = $(this).val().toLowerCase();
+            filterResumes();
+        });
+        
+        // Apply filters
+        $('#applyFilters').click(function() {
+            filterResumes();
+            $('#filterModal').modal('hide');
+        });
+        
+        // Reset filters
+        $('#resetFilters').click(function() {
+            $('#statusFilter').val([]);
+            $('#dateFilter').val('all');
+            $('#skillsFilter').val('');
+            $('#customDateRange').hide();
+            filterResumes();
+        });
+        
+        // Filter function
+        function filterResumes() {
+            const searchText = $('#searchInput').val().toLowerCase();
+            const selectedStatuses = $('#statusFilter').val() || [];
+            const dateFilter = $('#dateFilter').val();
+            const skillsText = $('#skillsFilter').val().toLowerCase();
+            const startDate = $('#startDate').val();
+            const endDate = $('#endDate').val();
+            
+            const today = new Date();
+            const weekAgo = new Date();
+            weekAgo.setDate(today.getDate() - 7);
+            const monthAgo = new Date();
+            monthAgo.setMonth(today.getMonth() - 1);
+            
+            $('tbody tr').each(function() {
+                const $row = $(this);
+                const status = $row.data('status');
+                const applyDate = new Date($row.data('applydate'));
+                const skills = $row.data('skills');
+                const rowText = $row.text().toLowerCase();
+                
+                // Search text filter
+                const textMatch = !searchText || rowText.includes(searchText);
+                
+                // Status filter
+                const statusMatch = selectedStatuses.length === 0 || selectedStatuses.includes(status);
+                
+                // Date filter
+                let dateMatch = true;
+                if (dateFilter === 'today') {
+                    dateMatch = applyDate.toDateString() === today.toDateString();
+                } else if (dateFilter === 'week') {
+                    dateMatch = applyDate >= weekAgo;
+                } else if (dateFilter === 'month') {
+                    dateMatch = applyDate >= monthAgo;
+                } else if (dateFilter === 'custom') {
+                    dateMatch = applyDate >= new Date(startDate) && applyDate <= new Date(endDate);
+                }
+                
+                // Skills filter
+                const skillsMatch = !skillsText || 
+                    skillsText.split(',').some(skill => 
+                        skills.includes(skill.trim().toLowerCase())
+                    );
+                
+                // Show/hide row based on all filters
+                $row.toggle(textMatch && statusMatch && dateMatch && skillsMatch);
+            });
+            
+            // Show empty state if no rows visible
+            const visibleRows = $('tbody tr:visible').length;
+            if (visibleRows === 0) {
+                $('tbody').append(`
+                    <tr id="emptyState">
+                        <td colspan="8" class="text-center py-4">
+                            <img src="{% static 'images/no-data.svg' %}" alt="No data" style="height: 100px;" class="mb-3">
+                            <h5>No matching resumes found</h5>
+                            <p class="text-muted">Try adjusting your filters</p>
+                        </td>
+                    </tr>
+                `);
+            } else {
+                $('#emptyState').remove();
+            }
+        }
+        
+        // Status change handler
+        $('.status-select').change(function() {
+            const applicationId = $(this).data('application-id');
+            const newStatus = $(this).val();
+            
+            // Here you would typically make an AJAX call to update the status
+            console.log(`Updating application ${applicationId} to status ${newStatus}`);
+            
+            // Update the data attribute for filtering
+            $(this).closest('tr').data('status', newStatus.toLowerCase());
+            
+            // Visual feedback
+            const badge = $(this).parent().find('.badge');
+            if (badge.length) {
+                badge.removeClass('bg-secondary bg-info bg-primary bg-success bg-danger')
+                     .addClass(getStatusClass(newStatus))
+                     .text(newStatus);
+            }
+        });
+        
+        // Contact modal handler
+        $('#contactModal').on('show.bs.modal', function(event) {
+            const button = $(event.relatedTarget);
+            const name = button.data('candidate-name');
+            const email = button.data('candidate-email');
+            
+            $('#recipientName').val(name);
+            $('#recipientEmail').val(email);
+        });
+        
+        // Send message handler
+        $('#sendMessage').click(function() {
+            // Here you would implement the actual email sending logic
+            alert('Message sent! (This is a demo)');
+            $('#contactModal').modal('hide');
+        });
+        
+        function getStatusClass(status) {
+            switch(status.toLowerCase()) {
+                case 'applied': return 'bg-secondary';
+                case 'viewed': return 'bg-info';
+                case 'interview': return 'bg-primary';
+                case 'hired': return 'bg-success';
+                case 'rejected': return 'bg-danger';
+                default: return 'bg-secondary';
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'recruiter_navigation.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4">Test Results</h2>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h4 class="card-title">{{ test_application.test.title }}</h4>
+            <p><strong>Candidate:</strong> {{ test_application.application.student.user.get_full_name }}</p>
+            <p><strong>Job:</strong> {{ test_application.application.job.title }}</p>
+            <p><strong>Score:</strong> {{ test_application.score }} / {{ test_application.test.questions.count }}</p>
+            <p><strong>Completed At:</strong> {{ test_application.completed_at|date:"M d, Y H:i" }}</p>
+        </div>
+    </div>
+
+    {% for response in test_application.responses.all %}
+    <div class="card mb-3 {% if response.is_correct %}border-success{% else %}border-danger{% endif %}">
+        <div class="card-body">
+            <h5 class="card-title">Q{{ forloop.counter }}: {{ response.question.question_text }}</h5>
+            <ul class="list-group">
+                <li class="list-group-item {% if response.selected_option == 1 %}fw-bold{% endif %} {% if response.question.correct_option == 1 %}text-success{% endif %}">
+                    1. {{ response.question.option1 }}
+                </li>
+                <li class="list-group-item {% if response.selected_option == 2 %}fw-bold{% endif %} {% if response.question.correct_option == 2 %}text-success{% endif %}">
+                    2. {{ response.question.option2 }}
+                </li>
+                <li class="list-group-item {% if response.selected_option == 3 %}fw-bold{% endif %} {% if response.question.correct_option == 3 %}text-success{% endif %}">
+                    3. {{ response.question.option3 }}
+                </li>
+                <li class="list-group-item {% if response.selected_option == 4 %}fw-bold{% endif %} {% if response.question.correct_option == 4 %}text-success{% endif %}">
+                    4. {{ response.question.option4 }}
+                </li>
+            </ul>
+            <p class="mt-2">
+                <strong>Status:</strong>
+                {% if response.is_correct %}
+                    <span class="text-success">Correct</span>
+                {% else %}
+                    <span class="text-danger">Incorrect</span>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

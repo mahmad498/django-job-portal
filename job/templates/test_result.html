@@ -1,0 +1,84 @@
+{% extends 'user_navigation.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card shadow-sm">
+        <div class="card-body text-center py-5">
+            <h1 class="display-4 {% if test_app.score >= 50 %}text-success{% else %}text-danger{% endif %} mb-4">
+                Test Score: {{ test_app.score|floatformat:1 }}%
+            </h1>
+
+            <p class="lead">You completed the test for <strong>{{ application.job.title }}</strong></p>
+            <p class="text-muted">Submitted on {{ test_app.completed_at|date:"F j, Y H:i" }}</p>
+
+            <div class="mt-4 text-start">
+                <h5>Question Review:</h5>
+                <div class="accordion mt-3" id="reviewAccordion">
+                    {% for response in responses %}
+                    <div class="accordion-item mb-2">
+                        <h2 class="accordion-header" id="heading{{ forloop.counter }}">
+                            <button class="accordion-button {% if not response.is_correct %}bg-danger text-white{% endif %}"
+                                    type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#collapse{{ forloop.counter }}">
+                                Question {{ forloop.counter }}:
+                                {% if response.is_correct %}
+                                    <span class="text-success ms-2">✓ Correct</span>
+                                {% else %}
+                                    <span class="text-white ms-2">✗ Incorrect</span>
+                                {% endif %}
+                            </button>
+                        </h2>
+                        <div id="collapse{{ forloop.counter }}" class="accordion-collapse collapse">
+                            <div class="accordion-body">
+                                <p><strong>Question:</strong> {{ response.question.question_text }}</p>
+
+                                <p><strong>Your answer:</strong>
+                                    {% if response.selected_option == 1 %}
+                                        {{ response.question.option1 }}
+                                    {% elif response.selected_option == 2 %}
+                                        {{ response.question.option2 }}
+                                    {% elif response.selected_option == 3 %}
+                                        {{ response.question.option3 }}
+                                    {% elif response.selected_option == 4 %}
+                                        {{ response.question.option4 }}
+                                    {% else %}
+                                        Not Answered
+                                    {% endif %}
+                                </p>
+
+                                <p><strong>Correct answer:</strong>
+                                    {% if response.question.correct_option == 1 %}
+                                        {{ response.question.option1 }}
+                                    {% elif response.question.correct_option == 2 %}
+                                        {{ response.question.option2 }}
+                                    {% elif response.question.correct_option == 3 %}
+                                        {{ response.question.option3 }}
+                                    {% elif response.question.correct_option == 4 %}
+                                        {{ response.question.option4 }}
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="mt-5">
+                <a href="{% url 'my_applications' %}" class="btn btn-primary btn-lg">Back to Applications</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .accordion-button:not(.collapsed) {
+        color: inherit;
+        background-color: inherit;
+    }
+    .accordion-button.bg-danger:not(.collapsed) {
+        background-color: #dc3545 !important;
+        color: white !important;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'navigation.html' %}
+{% block content %}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Add Questions to Test: {{ test.title }}</h2>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label for="questionText" class="form-label">Question:</label>
+                    <textarea class="form-control" id="questionText" name="question_text" rows="3" required></textarea>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="option1" class="form-label">Option 1:</label>
+                        <input type="text" class="form-control" id="option1" name="option1" required>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="option2" class="form-label">Option 2:</label>
+                        <input type="text" class="form-control" id="option2" name="option2" required>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="option3" class="form-label">Option 3:</label>
+                        <input type="text" class="form-control" id="option3" name="option3" required>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label for="option4" class="form-label">Option 4:</label>
+                        <input type="text" class="form-control" id="option4" name="option4" required>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="correctOption" class="form-label">Correct Option (1-4):</label>
+                    <input type="number" class="form-control w-25" id="correctOption" name="correct_option" min="1" max="4" required>
+                </div>
+                
+                <div class="d-flex justify-content-between">
+                    <button type="submit" class="btn btn-primary px-4">Add Question</button>
+                    <a href="{% url 'recruiter_home' %}" class="btn btn-outline-secondary">Finish and return to dashboard</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media (max-width: 768px) {
+        .w-25 {
+            width: 50% !important;
+        }
+    }
+</style>
+
+{% endblock %}

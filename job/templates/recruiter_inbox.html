@@ -1,0 +1,49 @@
+{% extends 'recruiter_navigation.html' %}
+{% block title %}Inbox{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4">Inbox Messages</h2>
+
+    {% if messages %}
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Candidate Name</th>
+                        <th>Email</th>
+                        <th>Contact</th>
+                        <th>Subject</th>
+                        <th>Message</th>
+                        <th>Sent At</th>
+                        <th>Reply</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for msg in messages %}
+                    {% with student=msg.sender.studentuser.first %}
+                    <tr>
+                        <td>{{ msg.sender.get_full_name }}</td>
+                        <td>{{ msg.sender.email }}</td>
+                        <td>{{ student.mobile|default:"N/A" }}</td>
+                        <td>{{ msg.subject }}</td>
+                        <td>{{ msg.message }}</td>
+                        <td>{{ msg.sent_at|date:"M d, Y H:i" }}</td>
+                        <td>
+                            {% if student %}
+                                <a href="{% url 'reply_to_student' student.id %}" class="btn btn-sm btn-primary">Reply</a>
+                            {% else %}
+                                <span class="text-muted">N/A</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endwith %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No messages yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

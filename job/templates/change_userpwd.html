@@ -1,0 +1,143 @@
+{% load static %}
+{% block body %}
+{% include 'user_navigation.html' %}
+
+<script>
+    function checkpass() {
+        const newPass = document.changepassword.newpassword.value;
+        const confirmPass = document.changepassword.confirmpassword.value;
+        if (newPass !== confirmPass) {
+            alert('New Password and Confirm Password do not match');
+            document.changepassword.confirmpassword.focus();
+            return false;
+        }
+        return true;
+    }
+</script>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <div class="alert alert-primary text-center" role="alert">
+                <i class="fas fa-key me-2"></i>
+                <strong>Change Password</strong>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <form method="post" name="changepassword" onsubmit="return checkpass()">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-lock"></i> Current Password
+                            </label>
+                            <input type="password" class="form-control" name="currentpassword" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-key"></i> New Password
+                            </label>
+                            <input type="password" class="form-control" name="newpassword" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">
+                                <i class="fas fa-key"></i> Confirm New Password
+                            </label>
+                            <input type="password" class="form-control" name="confirmpassword" required>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-dark btn-lg">
+                                <i class="fas fa-save"></i> Update Password
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer text-muted text-center bg-light">
+                    <i class="fas fa-info-circle"></i> Make sure your new password is strong.
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notifications -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+    {% if error == "no" %}
+    <div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header bg-success text-white">
+            <strong class="me-auto">Success</strong>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div class="toast-body">
+            Password changed successfully! Redirecting...
+        </div>
+    </div>
+    <script>
+        setTimeout(function () {
+            window.location.href = "{% url 'Logout' %}";
+        }, 2000);
+    </script>
+    {% elif error == "yes" %}
+    <div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header bg-danger text-white">
+            <strong class="me-auto">Error</strong>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div class="toast-body">
+            Something went wrong. Please try again.
+        </div>
+    </div>
+    {% elif error == "not" %}
+    <div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header bg-warning text-dark">
+            <strong class="me-auto">Warning</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div class="toast-body">
+            Your current password is incorrect.
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Styles -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<style>
+    body {
+        background-color: #f4f6f9;
+        background-image: url('{% static "images/admin-bg.jpg" %}');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        min-height: 100vh;
+    }
+
+    .card {
+        border-radius: 1rem;
+        backdrop-filter: blur(8px);
+        background-color: rgba(255, 255, 255, 0.9);
+    }
+
+    .btn-dark {
+        background-color: #343a40;
+        transition: 0.3s ease-in-out;
+    }
+
+    .btn-dark:hover {
+        background-color: #1d2124;
+        transform: translateY(-2px);
+    }
+
+    input:focus, select:focus {
+        border-color: #343a40;
+        box-shadow: 0 0 0 0.2rem rgba(52, 58, 64, 0.25);
+    }
+</style>
+
+{% endblock body %}

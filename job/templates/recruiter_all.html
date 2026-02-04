@@ -1,0 +1,97 @@
+{% load static %}
+{% block body %}
+{% include 'admin_navigation.html' %}
+
+<div class="container my-5">
+    <div class="alert alert-primary text-center fw-bold shadow-sm" role="alert">
+        <i class="fas fa-users-cog me-2"></i> All Recruiters
+    </div>
+
+    <div class="card border-0 shadow-lg">
+        <div class="card-body">
+            <table class="table table-hover align-middle" id="userTable">
+                <thead class="table-dark text-center">
+                    <tr>
+                        <th>#</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Contact</th>
+                        <th>Gender</th>
+                        <th>Company</th>
+                        <th>Image</th>
+                        <th>Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="text-center">
+                    {% for i in data %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td class="fw-semibold">{{ i.user.first_name }} {{ i.user.last_name }}</td>
+                        <td>{{ i.user.username }}</td>
+                        <td>{{ i.mobile }}</td>
+                        <td>{{ i.gender }}</td>
+                        <td>{{ i.company }}</td>
+                        <td>
+                            {% if i.image %}
+                                <img src="{{ i.image.url }}" class="rounded-circle border" style="width: 45px; height: 45px;" alt="Image">
+                            {% else %}
+                                <span class="text-muted">No Image</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge {% if i.status == 'Accepted' %}bg-success{% elif i.status == 'Rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                                {{ i.status }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex justify-content-center gap-2">
+                                <a href="{% url 'change_status' i.id %}" class="btn btn-sm btn-outline-primary" title="Change Status">
+                                    <i class="fas fa-sync-alt"></i>
+                                </a>
+                                <a href="{% url 'delete_recruiter' i.user.id %}" class="btn btn-sm btn-outline-danger" title="Delete Recruiter" onclick="return confirm('Are you sure you want to delete this recruiter?');">
+                                    <i class="fas fa-trash-alt"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Styles -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+<link href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.bootstrap5.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.bootstrap5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.print.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $('#userTable').DataTable({
+            dom: 'Bfrtip',
+            buttons: [
+                { extend: 'copy', className: 'btn btn-sm btn-outline-secondary' },
+                { extend: 'csv', className: 'btn btn-sm btn-outline-success' },
+                { extend: 'excel', className: 'btn btn-sm btn-outline-info' },
+                { extend: 'pdf', className: 'btn btn-sm btn-outline-danger' },
+                { extend: 'print', className: 'btn btn-sm btn-outline-dark' }
+            ]
+        });
+    });
+</script>
+{% endblock body %}

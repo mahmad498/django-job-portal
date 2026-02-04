@@ -1,0 +1,139 @@
+{% extends 'navigation.html' %}
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4 text-center">Candidates Who Applied</h2>
+
+    {% if applications %}
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped table-hover">
+            <thead class="thead-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>Contact Info</th>
+                    <th>Job Details</th>
+                    <th>Qualifications</th>
+                    <th>Documents</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applications %}
+                <tr>
+                    <td>
+                        <strong>{{ app.name }}</strong><br>
+                        <small class="text-muted">Applied: {{ app.applydate|date:"M d, Y" }}</small>
+                    </td>
+                    <td>
+                        <i class="fas fa-envelope me-1"></i> {{ app.email }}<br>
+                        {% if app.address != "Not provided" %}
+                        <i class="fas fa-map-marker-alt me-1"></i> {{ app.address }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        <strong>{{ app.job.title }}</strong><br>
+                        <small>{{ app.job.recruiter.company }}</small>
+                    </td>
+                    <td>
+                        <div class="mb-1">
+                            <span class="fw-bold">Education:</span> {{ app.education }}
+                        </div>
+                        <div>
+                            <span class="fw-bold">Skills:</span> 
+                            {% for skill in app.skills.split %}
+                                <span class="badge bg-secondary me-1">{{ skill }}</span>
+                            {% endfor %}
+                        </div>
+                    </td>
+                    <td>
+                        {% if app.resume %}
+                        <a href="{{ app.resume.url }}" target="_blank" class="btn btn-sm btn-outline-primary mb-1">
+                            <i class="fas fa-file-pdf me-1"></i> View Resume
+                        </a>
+                        <a href="{{ app.resume.url }}" download class="btn btn-sm btn-primary">
+                            <i class="fas fa-download me-1"></i> Download
+                        </a>
+                        {% else %}
+                        <span class="text-muted">No resume attached</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="btn-group-vertical">
+                            <button class="btn btn-sm btn-success mb-1" data-bs-toggle="modal" data-bs-target="#contactModal{{ app.id }}">
+                                <i class="fas fa-envelope me-1"></i> Contact
+                            </button>
+                            <a href="#" class="btn btn-sm btn-info mb-1">
+                                <i class="fas fa-eye me-1"></i> View Profile
+                            </a>
+                            <button class="btn btn-sm btn-danger">
+                                <i class="fas fa-times me-1"></i> Reject
+                            </button>
+                        </div>
+
+                        <!-- Contact Modal -->
+                        <div class="modal fade" id="contactModal{{ app.id }}" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Contact {{ app.name }}</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <form>
+                                            <div class="mb-3">
+                                                <label class="form-label">Subject</label>
+                                                <input type="text" class="form-control" value="Regarding your application for {{ app.job.title }}">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Message</label>
+                                                <textarea class="form-control" rows="5"></textarea>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">Send to</label>
+                                                <input type="text" class="form-control" value="{{ app.email }}" readonly>
+                                            </div>
+                                        </form>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                        <button type="button" class="btn btn-primary">Send Message</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center py-4">
+        <i class="fas fa-user-clock fa-3x mb-3 text-info"></i>
+        <h4>No Applications Yet</h4>
+        <p class="mb-0">No candidates have applied to your job postings yet.</p>
+        <a href="{% url 'recruiter_jobs' %}" class="btn btn-info mt-3">
+            <i class="fas fa-bullhorn me-2"></i> View Your Job Postings
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .table-hover tbody tr:hover {
+        background-color: rgba(0, 123, 255, 0.05);
+        transform: scale(1.005);
+        transition: all 0.2s ease;
+    }
+    .thead-dark {
+        background-color: #343a40;
+        color: white;
+    }
+    .badge {
+        font-weight: 500;
+    }
+    .btn-group-vertical .btn {
+        text-align: left;
+        padding: 0.25rem 0.5rem;
+    }
+</style>
+{% endblock %}

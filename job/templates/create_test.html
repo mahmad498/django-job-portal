@@ -1,0 +1,21 @@
+{% extends "navigation.html" %}
+{% block content %}
+<h2>Create Test for: {{ job.title }}</h2>
+
+{% if request.GET.create %}
+<form method="post">
+    {% csrf_token %}
+    <label>Test Title:</label><br>
+    <input type="text" name="title" required><br><br>
+
+    <label>Duration (minutes):</label><br>
+    <input type="number" name="duration_minutes" required><br><br>
+
+    <button type="submit">Create Test</button>
+</form>
+{% else %}
+<p>Do you want to create a test for this job?</p>
+<a href="?create=1" class="btn btn-primary">Yes</a>
+<a href="{% url 'recruiter_home'  %}" class="btn btn-secondary">No</a>
+{% endif %}
+{% endblock %}

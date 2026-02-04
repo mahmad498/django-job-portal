@@ -1,0 +1,35 @@
+{% extends 'user_navigation.html' %}
+{% load static %}
+
+{% block title %}Recruiter Profile{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Recruiter: {{ recruiter.user.get_full_name }}</h2>
+    <p>Email: {{ recruiter.user.email }}</p>
+    <p>Company: {{ recruiter.company }}</p>
+
+    <hr>
+    <h4>Send a Message</h4>
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="subject" class="form-label">Subject</label>
+            <input type="text" class="form-control" name="subject" id="subject" required>
+        </div>
+        <div class="mb-3">
+            <label for="message" class="form-label">Message</label>
+            <textarea class="form-control" name="message" id="message" rows="4" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Send Message</button>
+    </form>
+
+    {% if messages %}
+        <div class="mt-3">
+            {% for message in messages %}
+                <div class="alert alert-info">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

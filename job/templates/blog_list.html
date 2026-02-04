@@ -1,0 +1,447 @@
+{% extends 'navigation.html' %}
+{% load static %}
+
+{% block title %}Career Advice & Job Search Tips | {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Hero Section with Job Search Context -->
+    <div class="row align-items-center mb-5 py-4 bg-light rounded-3">
+        <div class="col-lg-7">
+            <h1 class="display-5 fw-bold mb-3">Advance Your Career</h1>
+            <p class="lead text-muted mb-4">Get expert advice on job searching, resume building, interview techniques, and career growth strategies.</p>
+            <div class="d-flex gap-3">
+                <a href="{% url 'job_list' %}" class="btn btn-primary btn-lg px-4">
+                    <i class="fas fa-briefcase me-2"></i>Browse Jobs
+                </a>
+                <a href="#popular-articles" class="btn btn-outline-primary btn-lg px-4">
+                    <i class="fas fa-book-open me-2"></i>Read Advice
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-5 d-none d-lg-block">
+    <div class="position-relative" style="width: 350px; height: 350px; margin: 0 auto;">
+        <img src="{% static 'images/f10.jpg' %}" alt="Career advice"
+             class="rounded-circle w-100 h-100"
+             style="object-fit: cover; border: 4px solid white; box-shadow: 0 10px 20px rgba(0,0,0,0.1);"
+             loading="lazy">
+    </div>
+</div>
+    </div>
+
+    <!-- Career Resource Categories -->
+    <div class="mb-5">
+        <h2 class="h4 mb-4">Explore Career Resources</h2>
+        <div class="row g-3">
+            <div class="col-md-6 col-lg-3">
+                <a href="#" class="card h-100 border-0 shadow-sm text-decoration-none hover-lift">
+                    <div class="card-body text-center p-4">
+                        <div class="icon-lg bg-primary bg-opacity-10 text-primary rounded-circle mb-3 mx-auto">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <h3 class="h5 mb-2">Resume Writing</h3>
+                        <p class="text-muted small mb-0">Craft the perfect resume that gets noticed</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <a href="#" class="card h-100 border-0 shadow-sm text-decoration-none hover-lift">
+                    <div class="card-body text-center p-4">
+                        <div class="icon-lg bg-success bg-opacity-10 text-success rounded-circle mb-3 mx-auto">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <h3 class="h5 mb-2">Interview Tips</h3>
+                        <p class="text-muted small mb-0">Ace your next interview with confidence</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <a href="#" class="card h-100 border-0 shadow-sm text-decoration-none hover-lift">
+                    <div class="card-body text-center p-4">
+                        <div class="icon-lg bg-info bg-opacity-10 text-info rounded-circle mb-3 mx-auto">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h3 class="h5 mb-2">Career Growth</h3>
+                        <p class="text-muted small mb-0">Strategies to advance in your profession</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <a href="#" class="card h-100 border-0 shadow-sm text-decoration-none hover-lift">
+                    <div class="card-body text-center p-4">
+                        <div class="icon-lg bg-warning bg-opacity-10 text-warning rounded-circle mb-3 mx-auto">
+                            <i class="fas fa-industry"></i>
+                        </div>
+                        <h3 class="h5 mb-2">Industry Trends</h3>
+                        <p class="text-muted small mb-0">Stay updated on job market changes</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Career Article -->
+    {% if featured_post %}
+    <div class="card mb-5 border-0 shadow-lg overflow-hidden">
+        <div class="row g-0">
+            <div class="col-lg-6">
+                <div class="h-100 d-flex flex-column justify-content-center p-4 p-md-5 bg-light">
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="badge bg-primary me-2">Featured</span>
+                        <span class="text-muted small">{{ featured_post.created_at|date:"M d, Y" }}</span>
+                        <span class="ms-auto text-warning small">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                            <span class="ms-1">4.5</span>
+                        </span>
+                    </div>
+                    <h2 class="h1 mb-3">{{ featured_post.title }}</h2>
+                    <p class="lead text-muted mb-4">{{ featured_post.excerpt|default:featured_post.content|truncatewords:30 }}</p>
+                    <div class="d-flex align-items-center mt-auto">
+                        <img src="{% if featured_post.author.avatar %}{{ featured_post.author.avatar.url }}{% else %}{% static 'images/default-avatar.png' %}{% endif %}" 
+                             alt="{{ featured_post.author.name }}" 
+                             class="rounded-circle me-2" 
+                             width="40" 
+                             height="40">
+                        <div>
+                            <div class="fw-bold">{{ featured_post.author.name }}</div>
+                            <div class="text-muted small">{{ featured_post.author.title }}{% if featured_post.author.company %}, {{ featured_post.author.company }}{% endif %}</div>
+                        </div>
+                    </div>
+                    <a href="{% url 'blog_detail' featured_post.slug %}" class="stretched-link"></a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                {% if featured_post.image %}
+                <img src="{{ featured_post.image.url }}" 
+                     alt="{{ featured_post.title }}" 
+                     class="img-fluid h-100 object-fit-cover"
+                     loading="lazy">
+                {% else %}
+                <div class="bg-secondary bg-opacity-10 d-flex align-items-center justify-content-center h-100 p-5">
+                    <i class="fas fa-briefcase fa-5x text-muted opacity-25"></i>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Popular Career Articles -->
+    <div class="mb-5" id="popular-articles">
+        <div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
+            <h2 class="h4 mb-3 mb-md-0">Most Helpful Career Articles</h2>
+            <a href="#" class="text-primary small text-decoration-none">View all articles <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+
+        <div class="row g-4">
+            {% for post in popular_posts %}
+            <div class="col-lg-4 col-md-6">
+                <article class="card h-100 border-0 shadow-sm hover-lift">
+                    <div class="position-absolute top-0 end-0 mt-3 me-3 z-1">
+                        <span class="badge bg-{% if forloop.counter == 1 %}danger{% elif forloop.counter == 2 %}warning{% else %}info{% endif %}">
+                            #{{ forloop.counter }} Most Read
+                        </span>
+                    </div>
+                    <a href="{% url 'blog_detail' post.slug %}" class="text-decoration-none text-dark">
+                        <div class="card-img-top overflow-hidden" style="height: 180px;">
+                            {% if post.image %}
+                            <img src="{{ post.image.url }}" 
+                                 alt="{{ post.title }}" 
+                                 class="img-fluid w-100 h-100 object-fit-cover"
+                                 loading="lazy"
+                                 width="400"
+                                 height="180">
+                            {% else %}
+                            <div class="bg-light d-flex align-items-center justify-content-center h-100">
+                                <i class="fas fa-briefcase fa-3x text-muted opacity-25"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex align-items-center mb-2 text-muted small">
+                                <span>{{ post.created_at|date:"M d, Y" }}</span>
+                                <span class="mx-2">•</span>
+                                <span>{{ post.read_time }} min read</span>
+                            </div>
+                            <h3 class="h5 card-title">{{ post.title }}</h3>
+                            <p class="card-text text-muted">{{ post.excerpt|default:post.content|truncatewords:20 }}</p>
+                        </div>
+                        <div class="card-footer bg-transparent border-top-0 pt-0">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center">
+                                    <img src="{% if post.author.avatar %}{{ post.author.avatar.url }}{% else %}{% static 'images/default-avatar.png' %}{% endif %}" 
+                                         alt="{{ post.author.name }}" 
+                                         class="rounded-circle me-2" 
+                                         width="24" 
+                                         height="24">
+                                    <span class="small">{{ post.author.name }}</span>
+                                </div>
+                                <span class="text-primary small">
+                                    <i class="far fa-thumbs-up me-1"></i>{{ post.likes_count }}
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                </article>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Latest Articles with Sidebar -->
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
+                <h2 class="h4 mb-3 mb-md-0">Latest Career Advice</h2>
+                <div class="d-flex align-items-center">
+                    <span class="text-muted me-2 small">Filter:</span>
+                    <select class="form-select form-select-sm w-auto">
+                        <option>All Topics</option>
+                        <option>Resume Tips</option>
+                        <option>Interviewing</option>
+                        <option>Salary Negotiation</option>
+                        <option>Career Change</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                {% for post in posts %}
+                <div class="col-md-6">
+                    <article class="card h-100 border-0 shadow-sm hover-lift">
+                        <a href="{% url 'blog_detail' post.slug %}" class="text-decoration-none text-dark">
+                            <div class="card-img-top overflow-hidden" style="height: 160px;">
+                                {% if post.image %}
+                                <img src="{{ post.image.url }}" 
+                                     alt="{{ post.title }}" 
+                                     class="img-fluid w-100 h-100 object-fit-cover"
+                                     loading="lazy"
+                                     width="400"
+                                     height="160">
+                                {% else %}
+                                <div class="bg-light d-flex align-items-center justify-content-center h-100">
+                                    <i class="fas fa-briefcase fa-3x text-muted opacity-25"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex align-items-center mb-2 text-muted small">
+                                    <span>{{ post.created_at|date:"M d, Y" }}</span>
+                                    <span class="mx-2">•</span>
+                                    <span>{{ post.read_time }} min read</span>
+                                </div>
+                                <h3 class="h5 card-title">{{ post.title }}</h3>
+                                <p class="card-text text-muted">{{ post.excerpt|default:post.content|truncatewords:15 }}</p>
+                            </div>
+                            <div class="card-footer bg-transparent border-top-0">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <span class="badge bg-light text-dark">{{ post.category|default:"Career Tips" }}</span>
+                                    <span class="text-primary small">
+                                        Read more <i class="fas fa-arrow-right ms-1"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </a>
+                    </article>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="card border-0 text-center p-5">
+                        <img src="{% static 'images/no-articles.svg' %}" alt="No articles" class="img-fluid mb-4" style="max-height: 150px;">
+                        <h4 class="text-muted">No career articles available</h4>
+                        <p class="text-muted">Check back soon for valuable job search resources</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if is_paginated %}
+            <nav class="mt-5">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                    {% endif %}
+                    {% endfor %}
+                    
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar with Career Resources -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="h6 mb-0">Job Search Toolkit</h3>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <a href="#" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-file-pdf text-danger me-3"></i>
+                            <div>
+                                <div class="fw-bold">Resume Template Pack</div>
+                                <small class="text-muted">Free downloadable templates</small>
+                            </div>
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-list-check text-success me-3"></i>
+                            <div>
+                                <div class="fw-bold">Interview Checklist</div>
+                                <small class="text-muted">Prepare for any interview</small>
+                            </div>
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-dollar-sign text-warning me-3"></i>
+                            <div>
+                                <div class="fw-bold">Salary Calculator</div>
+                                <small class="text-muted">Know your worth</small>
+                            </div>
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="fas fa-envelope-open-text text-info me-3"></i>
+                            <div>
+                                <div class="fw-bold">Cover Letter Guide</div>
+                                <small class="text-muted">Write compelling letters</small>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="h6 mb-0">Career Webinars</h3>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex mb-2">
+                            <div class="bg-danger text-white rounded-2 text-center p-2 me-3" style="width: 50px;">
+                                <div class="fw-bold">15</div>
+                                <div class="small">JUN</div>
+                            </div>
+                            <div>
+                                <div class="fw-bold">Acing Virtual Interviews</div>
+                                <small class="text-muted">2:00 PM - 3:30 PM EST</small>
+                            </div>
+                        </div>
+                        <a href="#" class="btn btn-sm btn-outline-primary w-100">Register Now</a>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex mb-2">
+                            <div class="bg-primary text-white rounded-2 text-center p-2 me-3" style="width: 50px;">
+                                <div class="fw-bold">22</div>
+                                <div class="small">JUN</div>
+                            </div>
+                            <div>
+                                <div class="fw-bold">Career Change Strategies</div>
+                                <small class="text-muted">11:00 AM - 12:30 PM EST</small>
+                            </div>
+                        </div>
+                        <a href="#" class="btn btn-sm btn-outline-primary w-100">Register Now</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="h6 mb-0">Subscribe for Updates</h3>
+                </div>
+                <div class="card-body">
+                    <p class="small text-muted">Get the latest job search tips and career advice delivered to your inbox.</p>
+                    <form>
+                        <div class="mb-3">
+                            <input type="email" class="form-control form-control-sm" placeholder="Your email address">
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-primary w-100">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hover-lift {
+        transition: all 0.25s ease;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+    .hover-lift:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        border-color: rgba(0,0,0,0.1);
+    }
+    .object-fit-cover {
+        object-fit: cover;
+    }
+    .icon-lg {
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .z-1 {
+        z-index: 1;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Lazy load images
+    if ('IntersectionObserver' in window) {
+        const lazyImages = document.querySelectorAll('img[loading="lazy"]');
+        const imageObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const img = entry.target;
+                    img.src = img.dataset.src || img.src;
+                    img.removeAttribute('data-src');
+                    observer.unobserve(img);
+                }
+            });
+        });
+
+        lazyImages.forEach(img => {
+            if (img.dataset.src) {
+                imageObserver.observe(img);
+            }
+        });
+    }
+
+    // Track article clicks for analytics
+    document.querySelectorAll('article a').forEach(link => {
+        link.addEventListener('click', function() {
+            // You can implement tracking here (e.g., send to Google Analytics)
+            console.log('Article clicked:', this.href);
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% load static %}
+{% block body %}
+{% include 'admin_navigation.html' %}
+
+<div class="container mt-4">
+    <div class="alert alert-primary d-flex align-items-center justify-content-center" role="alert">
+        <i class="fas fa-user-check me-2"></i>
+        <strong class="text-center">Change Recruiter Status</strong>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-4">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-user"></i> Recruiter Name
+                    </label>
+                    <input type="text" class="form-control" value="{{ recruiter.user.first_name }} {{ recruiter.user.last_name }}" disabled>
+                </div>
+
+                <div class="mb-4">
+                    <label for="status" class="form-label">
+                        <i class="fas fa-toggle-on"></i> Change Status
+                    </label>
+                    <select class="form-control" name="status" id="status" required>
+                        <option value="">-- Select Status --</option>
+                        <option value="Accepted">Accept</option>
+                        <option value="Rejected">Reject</option>
+                    </select>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-dark btn-lg">
+                        <i class="fas fa-save"></i> Update Status
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card-footer text-center bg-light">
+            <small class="text-muted">
+                <i class="fas fa-exclamation-circle"></i> Please confirm your action before submitting.
+            </small>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notifications -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+    {% if error == "no" %}
+    <div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header bg-success text-white">
+            <strong class="me-auto">Success</strong>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div class="toast-body">
+            Status changed successfully! Redirecting...
+        </div>
+    </div>
+    <script>
+        setTimeout(function () {
+            window.location.href = "{% url 'recruiter_all' %}";
+        }, 2000);
+    </script>
+    {% elif error == "yes" %}
+    <div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header bg-danger text-white">
+            <strong class="me-auto">Error</strong>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div class="toast-body">
+            Something went wrong. Please try again.
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Font Awesome & Styles -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<style>
+    body {
+        background-color: #f8f9fa;
+        background-image: url('{% static "images/admin-bg.jpg" %}');
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        min-height: 100vh;
+    }
+    .card {
+        border-radius: 15px;
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+        background-color: rgba(255, 255, 255, 0.85);
+    }
+    .btn-dark {
+        background-color: #343a40;
+        transition: all 0.3s;
+    }
+    .btn-dark:hover {
+        background-color: #212529;
+        transform: translateY(-2px);
+    }
+    input:focus, select:focus {
+        border-color: #495057;
+        box-shadow: 0 0 0 0.25rem rgba(73, 80, 87, 0.25);
+    }
+</style>
+
+{% endblock body %}

@@ -1,0 +1,64 @@
+{% load static %}
+{% block body %}
+{% include 'recruiter_navigation.html' %}
+
+<div class="container mt-5">
+    <h2 class="mb-4">My Posted Jobs</h2>
+
+    {% if jobs %}
+        <table class="table table-bordered">
+            <thead class="thead-dark">
+                <tr>
+                    <th>Title</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Salary</th>
+                    <th>Experience</th>
+                    <th>Location</th>
+                    <th>Skills</th>
+                    <th>Description</th>
+                    <th>Posted On</th>
+                    <th>Image</th>
+                    <th>Action</th> <!-- Added column for action -->
+                </tr>
+            </thead>
+            <tbody>
+                {% for job in jobs %}
+                <tr>
+                    <td>{{ job.title }}</td>
+                    <td>{{ job.start_date }}</td>
+                    <td>{{ job.end_date }}</td>
+                    <td>{{ job.salary }}</td>
+                    <td>{{ job.experience }}</td>
+                    <td>{{ job.location }}</td>
+                    <td>{{ job.skills }}</td>
+                    <td>{{ job.description }}</td>
+                    <td>{{ job.creationdate }}</td>
+                    <td>
+                        {% if job.image %}
+                            <img src="{{ job.image.url }}" width="70" height="70" alt="Job Image">
+                        {% else %}
+                            No Image
+                        {% endif %}
+                    </td>
+                    <td>
+                        <!-- Edit Link -->
+                        <a href="{% url 'edit_job' job.id %}" class="btn btn-primary btn-sm">Edit</a>
+
+                        <!-- Delete Link with Confirmation -->
+                        <a href="{% url 'delete_job' job.id %}" class="btn btn-danger btn-sm"
+                           onclick="return confirm('Are you sure you want to delete this job?');">
+                           Delete
+                        </a>
+                        
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No jobs posted yet.</p>
+    {% endif %}
+</div>
+
+{% endblock body %}

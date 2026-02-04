@@ -1,0 +1,250 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block body %}
+{% include 'user_navigation.html' %}
+
+<style>
+    .signup-container {
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        background-color: white;
+    }
+    .profile-section {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    .profile-picture-container {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        margin: 0 auto 1rem;
+        cursor: pointer;
+    }
+    .profile-picture {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 3px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+    .profile-picture:hover {
+        border-color: #0d6efd;
+    }
+    .camera-icon {
+        position: absolute;
+        bottom: 5px;
+        right: 5px;
+        background: #0d6efd;
+        color: white;
+        border-radius: 50%;
+        padding: 5px;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .form-floating>label {
+        padding: 0.8rem 1rem;
+    }
+    .form-control {
+        padding: 0.8rem 1rem;
+        border-radius: 8px;
+    }
+    .btn-primary {
+        padding: 0.8rem;
+        border-radius: 8px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+    .error-message {
+        color: #dc3545;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+    .success-message {
+        color: #198754;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+    .password-match {
+        color: #198754;
+        display: none;
+    }
+    .password-mismatch {
+        color: #dc3545;
+        display: none;
+    }
+</style>
+
+<div class="signup-container">
+    <h2 class="text-center mb-4">Create Your Account</h2>
+    
+    {% if error == "userexists" %}
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        An account with this email already exists. Please login or use a different email.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% elif error == "yes" %}
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        An error occurred during registration. Please try again.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% elif error == "no" %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        Registration successful! You can now login.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    <!-- Profile Picture at the Top -->
+    <div class="profile-section">
+        <div class="profile-picture-container" onclick="document.getElementById('profile_picture').click()">
+            <img id="profilePreview" src="{% static 'images/default-profile.png' %}" class="profile-picture">
+            <div class="camera-icon">
+                <i class="bi bi-camera"></i>
+            </div>
+        </div>
+        <input type="file" class="d-none" id="profile_picture" name="profile_picture" accept="image/*">
+        <small class="text-muted">Click to upload a profile picture (optional)</small>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+        {% csrf_token %}
+        
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="form-floating">
+                    <input type="text" class="form-control" id="first_name" name="first_name" 
+                           placeholder="First Name" required value="{{ request.POST.first_name|default:'' }}">
+                    <label for="first_name">First Name</label>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-floating">
+                    <input type="text" class="form-control" id="last_name" name="last_name" 
+                           placeholder="Last Name" required value="{{ request.POST.last_name|default:'' }}">
+                    <label for="last_name">Last Name</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-floating mb-4">
+            <input type="email" class="form-control" id="email" name="email" 
+                   placeholder="Email Address" required value="{{ request.POST.email|default:'' }}">
+            <label for="email">Email Address</label>
+            {% if error == "userexists" %}
+            <div class="error-message">This email is already registered</div>
+            {% endif %}
+        </div>
+
+        <div class="form-floating mb-4">
+            <input type="tel" class="form-control" id="contact" name="contact" 
+                   placeholder="Phone Number" required value="{{ request.POST.contact|default:'' }}">
+            <label for="contact">Phone Number</label>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label">Gender</label>
+            <div class="d-flex gap-4">
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="gender" id="male" value="Male" checked>
+                    <label class="form-check-label" for="male">Male</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="gender" id="female" value="Female">
+                    <label class="form-check-label" for="female">Female</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="gender" id="other" value="Other">
+                    <label class="form-check-label" for="other">Other</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-floating mb-3">
+            <input type="password" class="form-control" id="password" name="password" 
+                   placeholder="Password" required>
+            <label for="password">Password</label>
+            <!-- Removed password requirements text -->
+        </div>
+
+        <div class="form-floating mb-4">
+            <input type="password" class="form-control" id="confirm_password" 
+                   placeholder="Confirm Password" required>
+            <label for="confirm_password">Confirm Password</label>
+            <div id="passwordMatch" class="password-match">
+                <i class="bi bi-check-circle-fill"></i> Passwords match
+            </div>
+            <div id="passwordMismatch" class="password-mismatch">
+                <i class="bi bi-exclamation-circle-fill"></i> Passwords don't match
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-3 mb-3" id="submitBtn">
+            Create Account
+        </button>
+
+        <div class="text-center">
+            <p class="mb-0">Already have an account? <a href="{% url 'user_login' %}">Sign in</a></p>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Profile picture preview
+    document.getElementById('profile_picture').addEventListener('change', function(e) {
+        if (this.files && this.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                document.getElementById('profilePreview').setAttribute('src', event.target.result);
+            };
+            reader.readAsDataURL(this.files[0]);
+        }
+    });
+
+    // Password matching validation
+    const password = document.getElementById('password');
+    const confirmPassword = document.getElementById('confirm_password');
+    const passwordMatch = document.getElementById('passwordMatch');
+    const passwordMismatch = document.getElementById('passwordMismatch');
+    const submitBtn = document.getElementById('submitBtn');
+
+    function validatePassword() {
+        if (password.value !== confirmPassword.value) {
+            passwordMismatch.style.display = 'block';
+            passwordMatch.style.display = 'none';
+            submitBtn.disabled = true;
+        } else {
+            passwordMismatch.style.display = 'none';
+            passwordMatch.style.display = 'block';
+            submitBtn.disabled = false;
+        }
+    }
+
+    password.addEventListener('input', validatePassword);
+    confirmPassword.addEventListener('input', validatePassword);
+
+    // Form validation
+    (function() {
+        'use strict';
+        const forms = document.querySelectorAll('.needs-validation');
+        
+        Array.prototype.slice.call(forms).forEach(function(form) {
+            form.addEventListener('submit', function(event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    })();
+</script>
+
+{% endblock body %}

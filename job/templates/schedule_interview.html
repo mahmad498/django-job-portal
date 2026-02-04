@@ -1,0 +1,47 @@
+{% extends 'recruiter_navigation.html' %}
+{% block content %}
+<div class="container">
+    <h2>Schedule Interview with {{ application.student.user.get_full_name }}</h2>
+    <p>For position: {{ application.job.title }}</p>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="scheduled_time">Date & Time</label>
+            <input type="datetime-local" class="form-control" id="scheduled_time" 
+                   name="scheduled_time" value="{{ default_time }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="duration">Duration (minutes)</label>
+            <input type="number" class="form-control" id="duration" 
+                   name="duration" value="30" min="15" max="120">
+        </div>
+        
+        <div class="form-group">
+            <label for="interview_type">Interview Type</label>
+            <select class="form-control" id="interview_type" name="interview_type" required>
+                <option value="In-person">In-person</option>
+                <option value="Phone">Phone</option>
+                <option value="Video" selected>Video Call</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="location_or_link">Location/Meeting Link</label>
+            <input type="text" class="form-control" id="location_or_link" 
+                   name="location_or_link" required placeholder="Physical address or meeting link">
+        </div>
+        
+        <div class="form-group">
+            <label for="notes">Additional Notes</label>
+            <textarea class="form-control" id="notes" name="notes" 
+                      rows="3" placeholder="Any special instructions..."></textarea>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">Schedule Interview</button>
+        <a href="{% url 'view_applicants' job_id=application.job.id %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

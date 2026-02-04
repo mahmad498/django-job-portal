@@ -1,0 +1,228 @@
+{% extends 'user_navigation.html' %}
+{% load static %}
+{% load humanize %}  <!-- For naturaltime -->
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body text-center py-4" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
+                    <h1 class="display-6 mb-3">Welcome, {{ request.user.get_full_name|default:request.user.username }}!</h1>
+                    <p class="lead mb-0">Your job search dashboard</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications -->
+    {% if notifications %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-info shadow-sm">
+                <h5 class="mb-2">🔔 You have {{ notifications.count }} new notification{{ notifications.count|pluralize }}:</h5>
+                <ul class="mb-3">
+                    {% for notification in notifications %}
+                    <li>{{ notification.message }} <small class="text-muted">({{ notification.created_at|naturaltime }})</small></li>
+                    {% endfor %}
+                </ul>
+                <form method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" name="mark_notifications_read" class="btn btn-sm btn-primary">Mark all as read</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Main Dashboard Content -->
+    <div class="row">
+        <!-- Left Column - Profile and Resume -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    <i class="fas fa-user-circle me-2"></i> My Profile
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        {% if profile.resume %}
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle me-2"></i>
+                            Resume uploaded
+                            <a href="{{ profile.resume.url }}" target="_blank" class="btn btn-sm btn-outline-primary ms-2">
+                                View
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            No resume uploaded
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Resume Upload Form -->
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="resume" class="form-label">Upload/Update Resume</label>
+                            <input class="form-control" type="file" id="resume" name="resume" accept=".pdf,.doc,.docx">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-upload me-2"></i> Upload Resume
+                        </button>
+                    </form>
+                    
+                    <hr>
+                    
+                    <!-- Profile Info -->
+                    <h5 class="mb-3"><i class="fas fa-info-circle me-2"></i>Profile Information</h5>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Skills (comma separated)</label>
+                            <input type="text" class="form-control" name="skills" 
+                                   value="{{ profile.skills|default:'' }}" placeholder="Python, Django, JavaScript">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Bio</label>
+                            <textarea class="form-control" name="bio" rows="3">{{ profile.bio|default:'' }}</textarea>
+                        </div>
+                        <button type="submit" name="update_profile" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-save me-2"></i> Update Profile
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle Column - Upcoming Interviews -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-info text-white">
+                    <i class="fas fa-calendar-alt me-2"></i> Upcoming Interviews
+                </div>
+                <div class="card-body">
+                    {% if upcoming_interviews %}
+                    <div class="list-group">
+                        {% for interview in upcoming_interviews %}
+                        <div class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h5 class="mb-1">{{ interview.application.job.title }}</h5>
+                                <small>{{ interview.scheduled_time|timeuntil }}</small>
+                            </div>
+                            <p class="mb-1">
+                                <strong>Company:</strong> {{ interview.application.job.recruiter.company }}<br>
+                                <strong>When:</strong> {{ interview.scheduled_time|date:"M j, Y" }} at {{ interview.scheduled_time|time:"g:i A" }}<br>
+                                <strong>Type:</strong> {{ interview.get_interview_type_display }}
+                            </p>
+                            <div class="d-flex justify-content-end">
+                                <a href="#" class="btn btn-sm btn-outline-info me-2">
+                                    <i class="fas fa-info-circle"></i> Details
+                                </a>
+                                <a href="#" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-video"></i> Join
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                        <h5>No upcoming interviews</h5>
+                        <p class="text-muted">Your scheduled interviews will appear here</p>
+                        <a href="{% url 'latest_jobs' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-search me-2"></i> Browse Jobs
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column - Recent Applications & Recommendations -->
+        <div class="col-lg-4 mb-4">
+            <!-- Recent Applications -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <i class="fas fa-file-alt me-2"></i> Recent Applications
+                </div>
+                <div class="card-body">
+                    {% if recent_applications %}
+                    <div class="list-group">
+                        {% for app in recent_applications %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between">
+                                <h6 class="mb-1">{{ app.job.title }}</h6>
+                                <span class="badge bg-{% if app.status == 'Accepted' %}success{% elif app.status == 'Rejected' %}danger{% else %}warning{% endif %}">
+                                    {{ app.status }}
+                                </span>
+                            </div>
+                            <small class="text-muted">{{ app.applydate|date:"M d, Y" }}</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="{% url 'my_applications' %}" class="btn btn-sm btn-outline-secondary">
+                            View All Applications
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                        <h5>No recent applications</h5>
+                        <a href="{% url 'latest_jobs' %}" class="btn btn-sm btn-primary mt-2">
+                            Apply for Jobs
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Recommended Jobs -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <i class="fas fa-lightbulb me-2"></i> Recommended For You
+                </div>
+                <div class="card-body">
+                    {% if recommended_jobs %}
+                    <div class="list-group">
+                        {% for job in recommended_jobs %}
+                        <a href="{% url 'job_detail' job.id %}" class="list-group-item list-group-item-action">
+                            <h6 class="mb-1">{{ job.title }}</h6>
+                            <small class="text-muted">{{ job.recruiter.company }} • {{ job.location }}</small>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-lightbulb fa-3x text-muted mb-3"></i>
+                        <h5>No recommendations</h5>
+                        <p class="text-muted small">Update your skills to get personalized job recommendations</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .card-header {
+        font-weight: 600;
+    }
+    .list-group-item {
+        border-radius: 5px !important;
+        margin-bottom: 5px;
+    }
+    .badge {
+        font-weight: 500;
+    }
+</style>
+{% endblock %}

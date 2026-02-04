@@ -1,0 +1,340 @@
+{% extends 'recruiter_navigation.html' %}
+{% load static %}
+
+{% block title %}Recruiter Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <!-- Welcome Header with Quick Stats -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">Welcome back, {{ request.user.first_name }}!</h2>
+            <p class="text-muted">Here's what's happening with your jobs today</p>
+        </div>
+        <div class="quick-stats">
+            <span class="badge bg-light text-dark me-2">
+                <i class="fas fa-briefcase me-1"></i> {{ total_jobs }} Jobs
+            </span>
+            <span class="badge bg-light text-dark me-2">
+                <i class="fas fa-users me-1"></i> {{ total_applicants }} Applicants
+            </span>
+            <span class="badge bg-light text-dark">
+                <i class="fas fa-check-circle me-1"></i> {{ tested_candidates }} Tested
+            </span>
+        </div>
+    </div>
+
+    <!-- Dashboard Cards -->
+    <div class="row g-4 mb-4">
+        <!-- Add Job -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-primary bg-gradient text-white h-100 border-0 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title mb-0">Post New Job</h5>
+                        <i class="fas fa-plus-circle fa-2x opacity-50"></i>
+                    </div>
+                    <p class="card-text small">Create and publish a new job listing to attract candidates.</p>
+                    <a href="{% url 'add_job' %}" class="btn btn-light btn-sm mt-auto align-self-start">Post Job</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Job Listings -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-dark bg-gradient text-white h-100 border-0 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title mb-0">Active Jobs</h5>
+                        <i class="fas fa-briefcase fa-2x opacity-50"></i>
+                    </div>
+                    <p class="card-text small">You have {{ active_jobs }} active job listings.</p>
+                    <a href="{% url 'job_list' %}" class="btn btn-outline-light btn-sm mt-auto align-self-start">Manage Jobs</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Applicants -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-warning bg-gradient text-dark h-100 border-0 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title mb-0">New Applicants</h5>
+                        <i class="fas fa-user-plus fa-2x opacity-50"></i>
+                    </div>
+                    <p class="card-text small">{{ new_applicants_count }} new applications to review.</p>
+                    <a href="{% url 'candidates_applied' %}" class="btn btn-dark btn-sm mt-auto align-self-start">View Applicants</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tested Candidates -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-success bg-gradient text-white h-100 border-0 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title mb-0">Tested Candidates</h5>
+                        <i class="fas fa-check-double fa-2x opacity-50"></i>
+                    </div>
+                    <p class="card-text small">{{ tested_candidates }} candidates have completed assessments.</p>
+                    <a href="{% url 'candidates_tested_view' %}" class="btn btn-light btn-sm mt-auto align-self-start">View Results</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Two Column Layout -->
+   <div class="row g-4">
+        <!-- Recent Jobs Panel -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Job Postings</h5>
+                    <a href="{% url 'job_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Job Title</th>
+                                    <th>Applicants</th>
+                                    <th>Status</th>
+                                    <th>Posted</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for job in recent_jobs %}
+                                <tr>
+    <td>
+        <strong>{{ job.title }}</strong>
+        <div class="text-muted small">{{ job.location }}</div>
+    </td>
+    <td>
+        <span class="badge rounded-pill bg-primary">{{ job.applicant_count }}</span>
+    </td>
+    <td>
+        {% if job.status == "Open" %}
+            <span class="badge bg-success">Active</span>
+        {% else %}
+            <span class="badge bg-secondary">Closed</span>
+        {% endif %}
+    </td>
+    <td class="text-muted small">{{ job.creationdate|date:"M d, Y" }}</td>
+    <td>
+        <div class="dropdown">
+            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="jobActionsDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                Actions
+            </button>
+            <ul class="dropdown-menu" aria-labelledby="jobActionsDropdown">
+                <li><a class="dropdown-item" href="#"><i class="fas fa-eye me-2"></i>View</a></li>
+                <li><a class="dropdown-item" href="{% url 'edit_job' job.id %}"><i class="fas fa-edit me-2"></i>Edit</a></li>
+                <li><a class="dropdown-item" href="{% url 'view_applicants' job.id %}"><i class="fas fa-users me-2"></i>Applicants</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-danger" href="{% url 'delete_job' job.id %}"><i class="fas fa-trash me-2"></i>Delete</a></li>
+            </ul>
+        </div>
+    </td>
+</tr>
+
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4">No jobs posted yet. <a href="{% url 'add_job' %}">Create your first job</a></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Sidebar -->
+        <!-- Activity Sidebar -->
+<div class="col-lg-4">
+    <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white border-0">
+            <h5 class="mb-0">Recent Activity</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="list-group list-group-flush">
+                {% for activity in recent_activities|slice:":3" %}
+                <div class="list-group-item border-0 py-3">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="avatar avatar-sm bg-{{ activity.color }}-soft rounded-circle">
+                                <i class="fas fa-{{ activity.icon }} text-{{ activity.color }}"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-1">{{ activity.title }}</h6>
+                            <p class="small text-muted mb-0">{{ activity.description }}</p>
+                            <span class="small text-muted">{{ activity.time }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-4">
+                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No recent activity</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="card-footer bg-white border-0">
+            <a href="{% url 'all_activities' %}" class="btn btn-sm btn-outline-primary w-100">View All Activity</a>
+        </div>
+    </div>
+</div>
+
+    <!-- Recent Applicants Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Applicants</h5>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-filter me-1"></i> Filter
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="filterDropdown">
+                            <li><a class="dropdown-item" href="#">All Applicants</a></li>
+                            <li><a class="dropdown-item" href="#">New Today</a></li>
+                            <li><a class="dropdown-item" href="#">Pending Review</a></li>
+                            <li><a class="dropdown-item" href="#">Test Completed</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Candidate</th>
+                                    <th>Job Applied</th>
+                                    <th>Status</th>
+                                    <th>Applied On</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for applicant in recent_applicants %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar avatar-sm me-3">
+                                                <span class="avatar-title bg-primary-soft rounded-circle">{{ applicant.name|first|upper }}</span>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-0">{{ applicant.name }}</h6>
+                                                <small class="text-muted">{{ applicant.email }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ applicant.job.title|truncatewords:3 }}</td>
+                                    <td>
+                                        {% if applicant.status == 'Accepted' %}
+                                            <span class="badge bg-success">Accepted</span>
+                                        {% elif applicant.status == 'Rejected' %}
+                                            <span class="badge bg-danger">Rejected</span>
+                                        {% elif applicant.status == 'Pending' %}
+                                            <span class="badge bg-warning text-dark">Pending</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ applicant.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ applicant.applydate|date:"M d, Y" }}</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{{ applicant.resume.url }}" class="btn btn-outline-primary" title="View Resume" target="_blank">
+                                                <i class="fas fa-file-alt"></i>
+                                            </a>
+                                            <a href="#" class="btn btn-outline-success" title="Contact">
+                                                <i class="fas fa-envelope"></i>
+                                            </a>
+                                            <a href="#" class="btn btn-outline-info" title="Schedule Test">
+                                                <i class="fas fa-calendar-check"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4">
+                                        <i class="fas fa-user-slash fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted">No recent applicants</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Action Floating Button -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+    <div class="dropdown">
+        <button class="btn btn-primary btn-lg rounded-circle shadow-lg" type="button" id="quickActionDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="width: 60px; height: 60px;">
+            <i class="fas fa-plus"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="quickActionDropdown" style="min-width: 200px;">
+            <li><h6 class="dropdown-header">Quick Actions</h6></li>
+            <li><a class="dropdown-item" href="{% url 'add_job' %}"><i class="fas fa-briefcase me-2"></i> Post New Job</a></li>
+            <li><a class="dropdown-item" href="{% url 'candidates_applied' %}"><i class="fas fa-users me-2"></i> View Applicants</a></li>
+            <li><a class="dropdown-item" href="{% url 'recruiter_inbox' %}"><i class="fas fa-envelope me-2"></i> Check Messages</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{% url 'change_recruiterpwd' %}"><i class="fas fa-key me-2"></i> Change Password</a></li>
+        </ul>
+    </div>
+</div>
+
+<style>
+    .avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+    }
+    .avatar-sm {
+        width: 32px;
+        height: 32px;
+        font-size: 0.875rem;
+    }
+    .avatar-title {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+    }
+    .bg-primary-soft {
+        background-color: rgba(13, 110, 253, 0.1);
+    }
+    .card {
+        transition: transform 0.2s ease-in-out;
+    }
+    .card:hover {
+        transform: translateY(-2px);
+    }
+    /* Enhanced badge styles */
+    .badge {
+        font-weight: 500;
+        padding: 0.35em 0.65em;
+    }
+    .bg-success {
+        background-color: #198754 !important;
+    }
+    .bg-danger {
+        background-color: #dc3545 !important;
+    }
+    .bg-warning {
+        background-color: #ffc107 !important;
+    }
+</style>
+{% endblock %}

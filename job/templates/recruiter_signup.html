@@ -1,0 +1,235 @@
+{% load static %}
+{% block body %}
+{% include 'navigation.html' %}
+
+<div class="container-fluid bg-light min-vh-100 d-flex justify-content-center align-items-center py-5">
+    <div class="card shadow-sm p-4 p-md-5" style="width: 100%; max-width: 500px; border: none; border-radius: 12px;">
+        <div class="text-center mb-4">
+            <h2 class="h4 fw-bold text-dark mb-1">Create Your Account</h2>
+            <p class="text-muted small">Join our community today</p>
+        </div>
+
+    <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+        {% csrf_token %}
+        
+        {% if error %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ error }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endif %}
+
+        <!-- Profile Picture Upload -->
+        <div class="mb-4 text-center">
+            <div class="d-flex justify-content-center mb-3">
+                <div class="position-relative" style="width: 100px; height: 100px;">
+                    <img id="profilePreview" src="{% static 'images/default-profile.png' %}" 
+                         class="rounded-circle border border-3 border-secondary object-fit-cover" 
+                         style="width: 100%; height: 100%; cursor: pointer;"
+                         onclick="document.getElementById('profilePicture').click()">
+                    <div class="position-absolute bottom-0 end-0 bg-primary rounded-circle p-2" 
+                         style="cursor: pointer;"
+                         onclick="document.getElementById('profilePicture').click()">
+                        <i class="bi bi-camera-fill text-white"></i>
+                    </div>
+                </div>
+            </div>
+            <input type="file" class="form-control d-none" id="profilePicture" name="profile_picture" accept="image/*">
+            <small class="text-muted">Click on the image to upload profile picture (optional)</small>
+            <div class="invalid-feedback">
+                Please select a valid image file.
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control" id="firstName" name="first_name" placeholder="John" required>
+                    <label for="firstName" class="form-label">First Name</label>
+                    <div class="invalid-feedback">
+                        Please enter your first name.
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control" id="lastName" name="last_name" placeholder="Doe" required>
+                    <label for="lastName" class="form-label">Last Name</label>
+                    <div class="invalid-feedback">
+                        Please enter your last name.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Company Name Field -->
+        <div class="form-floating mb-3">
+            <input type="text" class="form-control" id="company" name="company" placeholder="Your Company Inc.">
+            <label for="company" class="form-label">Company Name </label>
+        </div>
+
+        <div class="form-floating mb-3">
+            <input type="email" class="form-control" id="email" name="email" placeholder="name@example.com" required>
+            <label for="email" class="form-label">Email Address</label>
+            <div class="invalid-feedback">
+                Please enter a valid email address.
+            </div>
+        </div>
+
+        <div class="form-floating mb-3">
+            <input type="tel" class="form-control" id="contact" name="contact" placeholder="+1234567890" required>
+            <label for="contact" class="form-label">Contact Number</label>
+            <div class="invalid-feedback">
+                Please enter your contact number.
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label for="gender" class="form-label text-muted small fw-bold">GENDER</label>
+            <select class="form-select py-3" id="gender" name="gender" required>
+                <option value="" selected disabled>Select your gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+            <div class="invalid-feedback">
+                Please select your gender.
+            </div>
+        </div>
+
+        <div class="form-floating mb-3">
+            <input type="password" class="form-control" id="password" name="password" placeholder="Password" required>
+            <label for="password" class="form-label">Password</label>
+            <div class="invalid-feedback">
+                Please enter a password.
+            </div>
+        </div>
+
+        <div class="form-floating mb-4">
+            <input type="password" class="form-control" id="confirmPassword" name="confirm_password" 
+                   placeholder="Confirm Password" required oninput="validatePasswords()">
+            <label for="confirmPassword" class="form-label">Confirm Password</label>
+            <div class="invalid-feedback" id="confirmPasswordFeedback">
+                Passwords must match.
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-2 mb-3 fw-semibold rounded-3">
+            Create Account
+        </button>
+        
+        <div class="text-center mt-3">
+            <p class="text-muted small">Already have an account? 
+                <a href="{% url 'admin_login' %}" class="text-decoration-none fw-semibold">Sign in</a>
+            </p>
+        </div>
+    </form>
+</div>
+```
+
+</div>
+
+<style>
+    .form-control:focus, .form-select:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.1);
+    }
+    
+    .card {
+        transition: transform 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .form-floating label {
+        color: #6c757d;
+    }
+    
+    #profilePreview:hover {
+        opacity: 0.8;
+    }
+</style>
+
+<script>
+    // Profile picture preview
+    document.getElementById('profilePicture').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                document.getElementById('profilePreview').src = event.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Password matching validation
+    function validatePasswords() {
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        const confirmPasswordField = document.getElementById('confirmPassword');
+        const feedback = document.getElementById('confirmPasswordFeedback');
+        
+        if (password !== confirmPassword) {
+            confirmPasswordField.setCustomValidity("Passwords don't match");
+            feedback.style.display = 'block';
+            return false;
+        } else {
+            confirmPasswordField.setCustomValidity('');
+            feedback.style.display = 'none';
+            return true;
+        }
+    }
+
+    // Form validation
+    (function () {
+        'use strict'
+        
+        var forms = document.querySelectorAll('.needs-validation')
+        
+        Array.prototype.slice.call(forms)
+            .forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    // First validate passwords match
+                    if (!validatePasswords()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        form.classList.add('was-validated');
+                        return;
+                    }
+                    
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    
+                    form.classList.add('was-validated');
+                }, false);
+                
+                // Add real-time password matching validation
+                document.getElementById('password').addEventListener('input', validatePasswords);
+                document.getElementById('confirmPassword').addEventListener('input', validatePasswords);
+            });
+    })();
+</script>
+
+{% if error == "no" %}
+
+<script>
+    alert("SignUp Successful");
+    window.location.href = "{% url 'recruiter_login' %}";
+</script>
+
+{% elif error == "yes" %}
+
+<script>
+    alert("Something went wrong, try again...");
+</script>
+
+{% endif %}
+
+{% endblock body %}

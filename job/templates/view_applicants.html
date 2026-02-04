@@ -1,0 +1,204 @@
+{% extends 'recruiter_navigation.html' %}
+{% block content %}
+<div class="container-fluid px-4 py-5">
+    <!-- Header with gradient background -->
+    <div class="applicant-header rounded-4 p-4 mb-5 text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="display-6 fw-bold mb-2">
+                    <i class="fas fa-users me-3"></i>
+                    Applicants for {{ job.title }}
+                </h1>
+                <p class="mb-0 opacity-75">
+                    <i class="fas fa-building me-2"></i>{{ job.recruiter.company }}
+                    <span class="mx-3">|</span>
+                    <i class="fas fa-map-marker-alt me-2"></i>{{ job.location }}
+                </p>
+            </div>
+            <a href="#" onclick="window.history.back();" class="btn btn-light btn-rounded-circle">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Applicant cards grid -->
+    <div class="row g-4">
+        {% for app in applicants %}
+        <div class="col-lg-6">
+            <div class="card applicant-card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex">
+                        <!-- Applicant avatar -->
+                        <div class="flex-shrink-0 me-4">
+                            <div class="avatar-lg rounded-circle bg-light d-flex align-items-center justify-content-center" 
+                                 style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
+                                <span class="display-5 text-primary">{{ app.name|first|upper }}</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Applicant info -->
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <h3 class="h5 mb-1">{{ app.name }}</h3>
+                                    <span class="badge rounded-pill 
+                                        {% if app.status == 'Pending' %}bg-warning text-dark
+                                        {% elif app.status == 'Accepted' %}bg-success
+                                        {% elif app.status == 'Rejected' %}bg-danger
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ app.status|default:"Pending" }}
+                                    </span>
+                                </div>
+                                <span class="text-muted small">{{ app.applydate|date:"M d, Y" }}</span>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <a href="mailto:{{ app.email }}" class="text-decoration-none">
+                                    <i class="fas fa-envelope me-1 text-primary"></i> {{ app.email }}
+                                </a>
+                            </div>
+                            
+                            {% if app.skills and app.skills != "Not specified" %}
+                            <div class="mb-3">
+                                <h6 class="small text-uppercase text-muted mb-2">Skills</h6>
+                                <div class="d-flex flex-wrap gap-2">
+                                    {% for skill in app.skills.split %}
+                                    <span class="badge bg-light text-dark rounded-pill px-3 py-1">
+                                        <i class="fas fa-check-circle text-success me-1"></i> {{ skill }}
+                                    </span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            <!-- Interview Status Badge (New) -->
+                            {% if app.interviews.exists %}
+                            <div class="mb-3">
+                                <h6 class="small text-uppercase text-muted mb-1">Interview Status</h6>
+                                {% for interview in app.interviews.all %}
+                                <span class="badge rounded-pill 
+                                    {% if interview.status == 'Scheduled' %}bg-info
+                                    {% elif interview.status == 'Completed' %}bg-success
+                                    {% elif interview.status == 'Cancelled' %}bg-danger
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ interview.get_status_display }} - {{ interview.scheduled_time|date:"M d, Y" }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                {% if app.resume %}
+                                <a href="{{ app.resume.url }}" target="_blank" 
+                                   class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                    <i class="fas fa-eye me-1"></i> View Resume
+                                </a>
+                                <a href="{{ app.resume.url }}" download 
+                                   class="btn btn-sm btn-primary rounded-pill px-3">
+                                    <i class="fas fa-download me-1"></i> Download
+                                </a>
+                                {% else %}
+                                <span class="text-muted small">No resume attached</span>
+                                {% endif %}
+                                
+                                <!-- Dropdown form to change status -->
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-outline-secondary rounded-pill dropdown-toggle" 
+                                            type="button" data-bs-toggle="dropdown">
+                                        <i class="fas fa-ellipsis-h"></i>
+                                    </button>
+                                    <form method="post" action="">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="application_id" value="{{ app.id }}">
+                                        <ul class="dropdown-menu">
+                                            <li>
+                                                <button class="dropdown-item" type="submit" name="status" value="Accepted">
+                                                    <i class="fas fa-check-circle text-success me-2"></i> Accept
+                                                </button>
+                                            </li>
+                                            <li>
+                                                <button class="dropdown-item" type="submit" name="status" value="Rejected">
+                                                    <i class="fas fa-times-circle text-danger me-2"></i> Reject
+                                                </button>
+                                            </li>
+                                            <li>
+                                                <button class="dropdown-item" type="submit" name="status" value="Pending">
+                                                    <i class="fas fa-clock text-warning me-2"></i> Mark Pending
+                                                </button>
+                                            </li>
+                                        </ul>
+                                    </form>
+                                </div>
+                                
+                                <!-- Interview Button (New) -->
+                                {% if app.status == 'Accepted' %}
+                                <a href="{% url 'schedule_interview' application_id=app.id %}" 
+                                   class="btn btn-sm btn-success rounded-pill px-3 ms-2">
+                                    <i class="fas fa-calendar-check me-1"></i> Schedule Interview
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center p-5">
+                    <div class="empty-state-icon mb-4">
+                        <i class="fas fa-user-slash fa-4x text-muted"></i>
+                    </div>
+                    <h3 class="h4 mb-3">No Applicants Yet</h3>
+                    <p class="text-muted mb-4">This job posting hasn't received any applications yet. Check back later or share the job to attract more candidates.</p>
+                    <button class="btn btn-primary px-4">
+                        <i class="fas fa-share-alt me-2"></i> Share Job
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .applicant-card {
+        transition: all 0.3s ease;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .applicant-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+    .avatar-lg {
+        width: 80px;
+        height: 80px;
+        font-weight: 600;
+    }
+
+    .btn-rounded-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .applicant-header {
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    .empty-state-icon {
+        opacity: 0.6;
+    }
+
+    .badge {
+        font-weight: 500;
+    }
+</style>
+{% endblock %}

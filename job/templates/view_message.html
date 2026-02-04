@@ -1,0 +1,44 @@
+{% extends 'recruiter_navigation.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Message Details</h4>
+        </div>
+        <div class="card-body">
+            <p><strong>Subject:</strong> {{ message.subject }}</p>
+            
+            <p><strong>From:</strong> 
+                {% if message_type == 'student' %}
+                    {{ sender.get_full_name }} (Student - {{ sender.email }})
+                {% else %}
+                    {{ sender.get_full_name }} (Recruiter - {{ sender.email }})
+                {% endif %}
+            </p>
+            
+            <p><strong>Sent At:</strong> {{ message.sent_at|date:"M d, Y - H:i A" }}</p>
+            <hr>
+            
+            <p><strong>Message:</strong></p>
+            <div class="border p-3 rounded bg-light">
+                {{ message.message|linebreaks }}
+            </div>
+            
+            <div class="mt-4">
+                <a href="{% url 'recruiter_inbox' %}" class="btn btn-secondary">
+                    <i class="fa fa-arrow-left"></i> Back to Inbox
+                </a>
+                
+                {% if message_type == 'student' %}
+                <a href="mailto:{{ sender.email }}?subject=RE: {{ message.subject|urlencode }}" 
+                   class="btn btn-primary ms-2">
+                    <i class="fa fa-reply"></i> Reply via Email
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
